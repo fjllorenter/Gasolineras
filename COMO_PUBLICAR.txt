@@ -1,0 +1,29 @@
+CÓMO TENER "GASOLINERAS" COMO APP EN EL MÓVIL (gratis, unos 15 minutos)
+
+1. Crea una cuenta gratuita en https://github.com (si no la tienes).
+
+2. Arriba a la derecha pulsa "+" > "New repository".
+   - Repository name: gasolineras
+   - Marca "Public"
+   - Pulsa "Create repository".
+
+3. En la página del repositorio pulsa "uploading an existing file".
+   Arrastra TODO el contenido de esta carpeta (Gasolineras_app):
+   index.html, manifest.webmanifest, sw.js y la carpeta icons.
+   Pulsa "Commit changes".
+
+4. Ve a Settings > Pages.
+   - Source: "Deploy from a branch"
+   - Branch: "main" y carpeta "/ (root)" > Save.
+   En 1-2 minutos aparecerá tu enlace, del tipo:
+   https://TU-USUARIO.github.io/gasolineras/
+
+5. Abre ese enlace en el móvil:
+   - Android (Chrome): menú ⋮ > "Instalar aplicación" (o el botón "Instalar app" de la cabecera).
+   - iPhone (Safari): botón Compartir > "Añadir a pantalla de inicio".
+
+Para actualizarla en el futuro: vuelve a subir el index.html cambiado en el repositorio
+(paso 3). La app del móvil recoge la nueva versión la siguiente vez que la abras con conexión.
+
+Nota: en el ordenador también puedes abrir index.html con doble clic; funciona igual,
+salvo la instalación como app y el modo sin conexión, que necesitan el enlace https.
