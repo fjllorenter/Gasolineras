@@ -1,6 +1,6 @@
 /* Service worker de Gasolineras: guarda la app para abrirla al instante y sin conexión.
    Los precios se guardan aparte (IndexedDB) desde la propia página. */
-const V='gasolineras-v1';
+const V='gasolineras-v3';
 const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});

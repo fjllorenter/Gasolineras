@@ -1,29 +1,19 @@
-CÓMO TENER "GASOLINERAS" COMO APP EN EL MÓVIL (gratis, unos 15 minutos)
+CÓMO ACTUALIZAR O PUBLICAR "GASOLINERAS" (GitHub Pages, gratis)
 
-1. Crea una cuenta gratuita en https://github.com (si no la tienes).
+SI YA LA TIENES PUBLICADA
+1. Entra en tu repositorio de GitHub > "Add file" > "Upload files".
+2. Arrastra el CONTENIDO de esta carpeta (index.html, sw.js, manifest.webmanifest y la carpeta icons),
+   no la carpeta entera. Acepta reemplazar los archivos. Pulsa "Commit changes".
+3. Espera 1-2 minutos. En el móvil, abre la app con conexión: se actualiza sola.
+   Si no ves los cambios, ve a Ajustes > Aplicación > "Buscar actualizaciones".
 
-2. Arriba a la derecha pulsa "+" > "New repository".
-   - Repository name: gasolineras
-   - Marca "Public"
-   - Pulsa "Create repository".
+SI ES LA PRIMERA VEZ
+1. Crea una cuenta gratuita en https://github.com.
+2. "+" > "New repository" > nombre: gasolineras > Public > Create repository.
+3. "uploading an existing file": arrastra el CONTENIDO de esta carpeta y pulsa "Commit changes".
+4. Settings > Pages > Source "Deploy from a branch" > Branch "main", carpeta "/ (root)" > Save.
+5. Espera 1-2 minutos y recarga Settings > Pages: arriba aparece "Your site is live at ...".
+6. En el móvil abre ese enlace en Chrome (Android: menú ⋮ > Instalar aplicación)
+   o en Safari (iPhone: Compartir > Añadir a pantalla de inicio).
 
-3. En la página del repositorio pulsa "uploading an existing file".
-   Arrastra TODO el contenido de esta carpeta (Gasolineras_app):
-   index.html, manifest.webmanifest, sw.js y la carpeta icons.
-   Pulsa "Commit changes".
-
-4. Ve a Settings > Pages.
-   - Source: "Deploy from a branch"
-   - Branch: "main" y carpeta "/ (root)" > Save.
-   En 1-2 minutos aparecerá tu enlace, del tipo:
-   https://TU-USUARIO.github.io/gasolineras/
-
-5. Abre ese enlace en el móvil:
-   - Android (Chrome): menú ⋮ > "Instalar aplicación" (o el botón "Instalar app" de la cabecera).
-   - iPhone (Safari): botón Compartir > "Añadir a pantalla de inicio".
-
-Para actualizarla en el futuro: vuelve a subir el index.html cambiado en el repositorio
-(paso 3). La app del móvil recoge la nueva versión la siguiente vez que la abras con conexión.
-
-Nota: en el ordenador también puedes abrir index.html con doble clic; funciona igual,
-salvo la instalación como app y el modo sin conexión, que necesitan el enlace https.
+Si sale un error 404: el index.html ha quedado dentro de una subcarpeta. Súbelo en la raíz del repositorio.
