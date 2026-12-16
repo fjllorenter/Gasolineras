@@ -584,7 +584,7 @@ table{width:100%;border-collapse:collapse}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const APPV='3.0';
+const APPV='3.0.1';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 const OSRM='https://router.project-osrm.org';
@@ -732,8 +732,9 @@ async function ensure(f,{force=false,extra=[]}={}){
     setBusy(true);
     const e=ent(f);
     try{
+      const had=!!e.view;
       await loadCached(f);
-      if(buildView(f)&&f===G.fuel)apply();
+      if(!had&&buildView(f)&&f===G.fuel)apply();
       const shown=()=>!!e.view;
       const needPv=[...new Set([CFG.home,...extra].filter(Boolean))];
       const saver=isSaver();
@@ -745,11 +746,12 @@ async function ensure(f,{force=false,extra=[]}={}){
           await fetchLive(f,null,shown()?null:prog);publish(f);
         }
       }else{
-        if(!needPv.length)needPv.push('28');
+        if(!needPv.length)needPv.push($('prov').value||'28');
         for(const pid of needPv){if(e.es&&!stale(e.es))break;if(force||stale(e.pv.get(pid))){showProg(`Descargando precios de ${PNAME[pid]}…`);await fetchLive(f,pid,shown()?null:prog);publish(f)}}
       }
       $('offline').hidden=true;
     }catch(err){
+      for(const p of extra)ent(f).pv.has(p)||ent(f).pv.set(p,{t:Date.now(),fecha:'',list:[],failed:true});
       if(e.view){$('offline').hidden=false;$('offlineT').textContent=`Sin conexión con el Ministerio: se muestran los precios guardados (${ago(e.view.t)}).`}
       else if(f===G.fuel){$('msg').hidden=false;$('prog').hidden=true;$('progT').textContent='';$('msgT').textContent='No se han podido descargar los precios ('+err.message+'). Comprueba la conexión y pulsa ⟳.'}
     }
@@ -758,6 +760,8 @@ async function ensure(f,{force=false,extra=[]}={}){
   busy.set(f,job);return job;
 }
 function publish(f){buildView(f);if(f===G.fuel)apply()}
+const pending=new Set();
+function need(f,pid){const e=ent(f);if(!pid||e.es||(e.pv.has(pid)&&!stale(e.pv.get(pid))))return null;const k=f+'|'+pid;if(pending.has(k))return busy.get(f)||null;pending.add(k);return ensure(f,{extra:[pid]}).finally(()=>pending.delete(k))}
 async function getView(f,extra=[]){const e=ent(f);if(!e.view||extra.some(p=>!e.es&&!e.pv.has(p)))await ensure(f,{extra});return e.view||buildView(f)}
 /* ¿qué provincia es este punto? (estación cercana o dirección) */
 async function pidAt(lat,lon){
@@ -955,7 +959,7 @@ RENDER.precios=function(){
   initMap();
   const d=G.data,pv=$('prov').value,qq=fold($('q').value.trim()),op=$('pOpen').checked;
   store.set('prov',pv);
-  if(pv&&!d.es&&!d.pids.includes(pv)){ensure(G.fuel,{extra:[pv]});$('msg').hidden=false;$('prog').hidden=true;$('progT').textContent='';$('msgT').textContent=`Descargando precios de ${PNAME[pv]}…`}
+  if(pv&&!d.es&&!d.pids.includes(pv)){need(G.fuel,pv);$('msg').hidden=false;$('prog').hidden=true;$('progT').textContent='';$('msgT').textContent=`Descargando precios de ${PNAME[pv]}…`}
   rows=d.list.filter(s=>inSel(s)&&(!pv||s.pid===pv)&&(!qq||s.s.includes(qq))&&(!op||isOpen(s.hor)!==false));
   for(const r of rows)r.e=eff(r);
   const fn=FNAME[d.fuel];
@@ -1051,7 +1055,7 @@ RENDER.cerca=async function(){
   if(!cPos){$('cSel').textContent='Indica dónde estás para ver las gasolineras cercanas.';$('cList').innerHTML='';return}
   $('cSel').innerHTML=`<b>${esc(cPos.label)}</b> · ${ago(cPos.t)}`;
   const v=G.data;
-  if(!v.es){const pid=await pidAt(cPos.lat,cPos.lon);if(pid&&!v.pids.includes(pid)){$('cList').innerHTML='<div class="empty">Descargando los precios de tu zona…</div>';ensure(G.fuel,{extra:[pid]});return}}
+  if(!v.es){const pid=await pidAt(cPos.lat,cPos.lon);if(pid&&!v.pids.includes(pid)){$('cList').innerHTML='<div class="empty">Descargando los precios de tu zona…</div>';need(G.fuel,pid);return}}
   let L0=[];
   for(const s of G.data.list){if(s.lat==null||!inSel(s))continue;const d=hav(cPos.lat,cPos.lon,s.lat,s.lon);if(d>cRad)continue;if(cOpen&&isOpen(s.hor)===false)continue;L0.push({s,d,e:eff(s)})}
   L0.sort(cSort==='price'?(a,b)=>a.e-b.e||a.d-b.d:(a,b)=>a.d-b.d);
@@ -1322,7 +1326,7 @@ RENDER.favoritas=async function(){
   if(!favs.length){$('fMsg').textContent='';$('fList').innerHTML='<div class="empty">Todavía no tienes favoritas. Toca «☆ Favorita» en la ficha de una gasolinera (mapa, Cerca u Óptima).</div>';return}
   const v=G.data,f=G.fuel;
   const missing=[...new Set(favs.filter(x=>!v.byId.has(x.id)).map(x=>x.pid))].filter(p=>p&&!v.es&&!v.pids.includes(p));
-  if(missing.length){ensure(f,{extra:missing})}
+  missing.forEach(p=>need(f,p));
   const items=favs.map(x=>{const s=v.byId.get(x.id);return {f:x,s,p:s?eff(s):null,y:null,pts:spark.get(f+'|'+x.id)||null}});
   const paint=()=>{
     const priced=items.filter(x=>x.p!=null).sort((a,b)=>a.p-b.p),best=priced[0];
