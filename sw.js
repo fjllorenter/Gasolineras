@@ -1,6 +1,6 @@
 /* Service worker de Gasolineras: abre la app al instante y sin conexión, y comprueba
    los avisos de precio de vez en cuando con la app cerrada (sincronización periódica). */
-const V='gasolineras-v3-1-1';
+const V='gasolineras-v3-2';
 const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'];
 const API='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
@@ -9,6 +9,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;
   const u=new URL(req.url);
+  if(u.origin===location.origin&&u.pathname.endsWith('events.json')){e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(V).then(c=>c.put(req,cp));return r}).catch(()=>caches.match(req)));return}
   if(req.mode==='navigate'||(u.origin===location.origin&&/\/(index\.html)?$/.test(u.pathname))){
     e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(V).then(c=>c.put('index.html',cp));return r}).catch(()=>caches.match('index.html').then(r=>r||caches.match('./'))));
     return;

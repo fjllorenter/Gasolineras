@@ -429,10 +429,23 @@ table{width:100%;border-collapse:collapse}
 .dsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
 @media(max-width:760px){.dsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mbars{display:grid;gap:6px;margin:10px 0 18px}
-.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:130px;margin-top:10px}
-.wd div{display:grid;gap:4px;justify-items:center;align-content:end;height:100%;font-size:12px;color:var(--mut)}
-.wd i{display:block;width:100%;max-width:38px;background:var(--line);border-radius:6px 6px 0 0}
+.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:186px;margin:12px 0 8px}
+.wd div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:13px;color:var(--mut)}
+.wd i{display:block;width:70%;max-width:40px;border-radius:6px 6px 0 0;background:color-mix(in srgb,var(--mut) 55%,transparent)}
 .wd .lo i{background:var(--ok)}.wd .hi i{background:var(--acc)}
+.wd b{font-weight:700;color:var(--ink)}
+.wd small{font-size:11px}
+.evs{display:grid;gap:10px;margin-top:10px}
+.ev{border:1px solid var(--line);border-left:5px solid var(--mut);border-radius:12px;padding:12px 14px;display:grid;gap:4px}
+.ev.up{border-left-color:var(--acc)}.ev.down{border-left-color:var(--ok)}
+.ev .h{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+.ev .h b{font-size:16px}
+.ev .d{font-size:13px;color:var(--mut);white-space:nowrap}
+.ev .im{font-weight:700}.ev.up .im{color:var(--acc)}.ev.down .im{color:var(--ok)}
+.ev p{margin:0;font-size:14px;color:var(--mut)}
+.ev .src{font-size:13px}.ev .src a{color:inherit}
+.ev .st{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--card)}
+.vwarn{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:600}
 </style>
 <section class="wrap" id="tab-diario" role="tabpanel" hidden>
   <button type="button" class="back" data-tab2="mas">← Más</button>
@@ -471,11 +484,17 @@ table{width:100%;border-collapse:collapse}
       <div class="ckey" id="eKey"></div>
       <p class="note" id="eNote"></p>
     </div>
+    <div id="eEv" style="margin-top:24px" hidden>
+      <h3 style="font-size:26px">Qué puede mover el precio</h3>
+      <p class="mut" id="eEvN" style="margin:6px 0 0;font-size:14px"></p>
+      <div class="evs" id="eEvL"></div>
+    </div>
     <div id="eWd" hidden style="margin-top:22px">
       <h3 style="font-size:26px">Mejor día para repostar</h3>
       <p id="eWdT" style="margin:6px 0 0"></p>
       <div class="wd" id="eWdB"></div>
       <p class="note" id="eWdN"></p>
+      <button class="sb" type="button" id="eFill" hidden>Completar con todos los días</button>
     </div>
   </div>
 </section>
@@ -661,7 +680,7 @@ table{width:100%;border-collapse:collapse}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const APPV='3.1.1';
+const APPV='3.2';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 const OSRM='https://router.project-osrm.org';
@@ -1408,7 +1427,7 @@ function showEvo(){
   $('eHi').textContent=eur(hi);$('eHix').textContent=fd(pd[past.indexOf(hi)].d);
   $('eNote').textContent=`Para gastar menos datos se descarga un día de cada ${e.step} (y todos los que la app ya tenga guardados). Los precios no incluyen tus descuentos.`;
   if(e.step===1)$('eNote').textContent='Los precios no incluyen tus descuentos.';
-  drawEvo();bestDay();
+  drawEvo();bestDay();drawEvents();
 }
 function drawEvo(){
   if(!evo||!evo.today)return;
@@ -1432,6 +1451,13 @@ function drawEvo(){
 }
 new ResizeObserver(()=>{if(evo&&!$('tab-evolucion').hidden)drawEvo()}).observe($('evoSvg'));
 ['eProv','eDays'].forEach(id=>$(id).addEventListener('change',runEvo));
+$('eFill').addEventListener('click',async()=>{
+  const f=G.fuel,pid=$('eProv').value;$('eFill').disabled=true;const want=[];
+  for(let i=28;i>=1;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=ddmmyyyy(d);if(!(await histDay(f,pid,ds,{cachedOnly:true})))want.push(ds)}
+  let k=0;$('eFill').textContent=`Descargando 0/${want.length}…`;
+  await pool(want,3,async ds=>{await histDay(f,pid,ds);k++;$('eFill').textContent=`Descargando ${k}/${want.length}…`});
+  $('eFill').disabled=false;$('eFill').textContent='Completar con todos los días';if(+$('eDays').value<28)$('eDays').value='30';evo=null;runEvo();
+});
 RENDER.evolucion=function(){const key=[G.fuel,$('eProv').value,+$('eDays').value,[...G.sel].sort().join()].join('|');if(evo&&evo.key===key){showEvo();return}runEvo()};
 
 /* ================= pestaña: Favoritas (minigráfico y avisos) ================= */
@@ -1638,18 +1664,54 @@ function drawOPlaces(){document.querySelectorAll('[data-places]').forEach(box=>{
 
 /* ================= Evolución: mejor día de la semana ================= */
 function bestDay(){
-  const e=evo;$('eWd').hidden=true;if(!e||e.days.length<10)return;
+  const e=evo;$('eWd').hidden=true;$('eFill').hidden=true;if(!e)return;
   const N=['L','M','X','J','V','S','D'],full=['lunes','martes','miércoles','jueves','viernes','sábados','domingos'];
   const by=Array.from({length:7},()=>[]);const all=[...e.days,e.today].filter(Boolean);
-  /* diferencia de cada día con la media de su semana, para quitar la tendencia */
-  for(const d of all){const ws=all.filter(x=>Math.abs(x.d-d.d)<=3.5*86400000).map(x=>x.avg);const m=ws.reduce((a,b)=>a+b,0)/ws.length;by[(d.d.getDay()+6)%7].push(d.avg-m)}
-  const av=by.map(a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null);const ok=av.map((v,i)=>[v,i]).filter(x=>x[0]!=null);if(ok.length<5)return;
-  const lo=ok.reduce((a,b)=>b[0]<a[0]?b:a),hi=ok.reduce((a,b)=>b[0]>a[0]?b:a),span=(hi[0]-lo[0])||.001;
+  /* cada día frente a la media de los días de alrededor (±3 días), para quitar la tendencia de subida o bajada */
+  for(const d of all){const ws=all.filter(x=>Math.abs(x.d-d.d)<=3.5*86400000).map(x=>x.avg);if(ws.length<3)continue;const m=ws.reduce((a,b)=>a+b,0)/ws.length;by[(d.d.getDay()+6)%7].push(d.avg-m)}
+  const n=by.map(a=>a.length),av=by.map(a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null);
+  const okDays=av.map((v,i)=>[v,i]).filter(([v,i])=>v!=null&&n[i]>=2);
   $('eWd').hidden=false;
+  const miss=28-e.days.length;
+  if(okDays.length<5){
+    $('eWdT').innerHTML=`Aún no hay datos suficientes: hacen falta al menos 2 muestras de cada día de la semana y ahora hay ${n.map((c,i)=>`${N[i]} ${c}`).join(' · ')}.`;
+    $('eWdB').innerHTML='';$('eWdN').textContent=`Con el muestreo para ahorrar datos faltan días. Puedes completarlos ahora${isSaver()?' (con ahorro de datos activo, mejor con wifi)':''}.`;
+    $('eFill').hidden=false;return;
+  }
+  const lo=okDays.reduce((a,b)=>b[0]<a[0]?b:a),hi=okDays.reduce((a,b)=>b[0]>a[0]?b:a),span=Math.max(hi[0]-lo[0],.0005);
   const cts=((hi[0]-lo[0])*100).toLocaleString('es-ES',{maximumFractionDigits:1});
-  $('eWdT').innerHTML=hi[0]-lo[0]<0.002?`En ${esc(e.prov)} el día de la semana apenas cambia el precio.`:`En ${esc(e.prov)}, los <b>${full[lo[1]]}</b> suelen estar unos <b>${cts} céntimos/L</b> más baratos que los ${full[hi[1]]}.`;
-  $('eWdB').innerHTML=av.map((v,i)=>`<div class="${i===lo[1]?'lo':i===hi[1]?'hi':''}"><i style="height:${v==null?0:Math.round(12+88*(v-lo[0])/span)}%"></i>${N[i]}</div>`).join('');
-  $('eWdN').textContent=`Calculado con ${all.length} días de datos de ${e.prov}. Barra más alta = más caro respecto a su semana.`;
+  $('eWdT').innerHTML=hi[0]-lo[0]<0.005?`En ${esc(e.prov)} el día de la semana apenas cambia el precio (menos de medio céntimo): reposta cuando te venga bien.`:`En ${esc(e.prov)}, los <b>${full[lo[1]]}</b> suelen estar unos <b>${cts} céntimos/L</b> más baratos que los ${full[hi[1]]}.`;
+  $('eWdB').innerHTML=av.map((v,i)=>{const ok=v!=null&&n[i]>=2;const h=ok?Math.round(14+96*(v-lo[0])/span):6;const r=ok?Math.round(v*1000)/10:0;const c=ok?(r>0?'+':'')+(r===0?'0':r.toLocaleString('es-ES',{maximumFractionDigits:1})):'–';
+    return `<div class="${ok&&i===lo[1]?'lo':ok&&i===hi[1]?'hi':''}"><small>${c}</small><i style="height:${h}px${ok?'':';opacity:.3'}"></i><b>${N[i]}</b><small>${n[i]} d</small></div>`}).join('');
+  $('eWdN').textContent=`Céntimos por encima (+) o por debajo (−) de la media de esos días. Barra más alta = más caro. Debajo, cuántos días de datos hay de cada uno. Calculado con ${all.length} días de ${e.prov}.`;
+  if(miss>4)$('eFill').hidden=false;
+}
+
+/* ================= eventos que pueden mover el precio ================= */
+let EVENTS=null;
+async function loadEvents(){if(EVENTS)return EVENTS;try{const r=await fetch('events.json',{cache:'no-cache'});EVENTS=await r.json();idb.set('events',EVENTS)}catch(e){EVENTS=(await idb.get('events'))||{events:[]}}return EVENTS}
+const isDiesel=f=>[4,5,6,27,8].includes(+f);
+function relevant(ev,f){return ev.fuels==='all'||(ev.fuels==='diesel'&&isDiesel(f))||(ev.fuels==='gasolina'&&!isDiesel(f))}
+function evDate(ev){return ev.date?new Date(ev.date+'T00:00:00'):null}
+async function drawEvents(){
+  const E=await loadEvents();const f=G.fuel,now=new Date();now.setHours(0,0,0,0);
+  const list=(E.events||[]).filter(ev=>relevant(ev,f)).filter(ev=>{const d=evDate(ev),end=ev.end?new Date(ev.end+'T00:00:00'):d;return !d||end>=now}).sort((a,b)=>(evDate(a)||new Date(8.64e15))-(evDate(b)||new Date(8.64e15)));
+  $('eEv').hidden=!list.length;if(!list.length)return;
+  const fd=d=>d.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:d.getFullYear()!==now.getFullYear()?'numeric':undefined});
+  const st={confirmado:'Confirmado',pendiente:'Pendiente de decisión',posible:'Posible, sin fecha'};
+  const dirT={up:'▲ Puede subir',down:'▼ Puede bajar',unknown:'● Efecto incierto'};
+  $('eEvN').textContent=`Medidas y hechos objetivos con fuente. Revisado el ${new Date(E.updated+'T00:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'long'})}. Las cifras son estimaciones publicadas, no previsiones de la app.`;
+  $('eEvL').innerHTML=list.map(ev=>{const d=evDate(ev),days=d?Math.round((d-now)/86400000):null;
+    const when=d?(ev.end&&d<=now?`hasta el ${fd(new Date(ev.end+'T00:00:00'))}`:days===0?'hoy':days===1?'mañana':days>0&&days<60?`en ${days} días · ${fd(d)}`:fd(d)):'sin fecha';
+    return `<div class="ev ${ev.dir}"><div class="h"><b>${esc(ev.title)}</b><span class="d">${esc(when)}</span></div>
+      <div><span class="im">${dirT[ev.dir]||''}${ev.impact?' · '+esc(ev.impact):''}</span> <span class="st">${esc(st[ev.status]||ev.status)}</span></div>
+      <p>${esc(ev.detail)}</p>${ev.advice?`<p><b>${esc(ev.advice)}</b></p>`:''}
+      <div class="src">Fuente: ${(ev.sources||[]).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')}</div></div>`}).join('');
+  /* aviso en el veredicto si hay una subida o bajada importante en los próximos 14 días */
+  const soon=list.find(ev=>{const d=evDate(ev);return d&&ev.dir!=='unknown'&&(d-now)/86400000>=0&&(d-now)/86400000<=14&&ev.status!=='posible'});
+  const box=$('eVwarn');if(box)box.remove();
+  if(soon&&!$('eOut').hidden){const d=evDate(soon),days=Math.round((d-now)/86400000);const w=document.createElement('div');w.id='eVwarn';w.className='vwarn';
+    w.textContent=`⚠ ${soon.dir==='up'?'Atención':'Ojo'}: ${days===0?'hoy':days===1?'mañana':'en '+days+' días'} (${fd(d)}) — ${soon.title}${soon.impact?' ('+soon.impact+')':''}.${soon.advice?' '+soon.advice:''}`;$('eV').appendChild(w)}
 }
 
 /* ================= Diario de repostajes ================= */
