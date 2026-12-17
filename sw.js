@@ -1,6 +1,6 @@
 /* Service worker de Gasolineras: abre la app al instante y sin conexión, y comprueba
    los avisos de precio de vez en cuando con la app cerrada (sincronización periódica). */
-const V='gasolineras-v3-1-0';
+const V='gasolineras-v3-1-1';
 const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'];
 const API='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
@@ -22,6 +22,7 @@ self.addEventListener('fetch',e=>{
 function db(){return new Promise((res,rej)=>{const r=indexedDB.open('gasolineras',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function kv(mode,fn){const d=await db();return new Promise(res=>{const t=d.transaction('kv',mode);const q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>res(undefined)})}
 const get=k=>kv('readonly',s=>s.get(k)),put=(k,v)=>kv('readwrite',s=>s.put(v,k));
+const PKEY={4:'Gasoleo A',1:'Gasolina 95 E5',3:'Gasolina 98 E5',5:'Gasoleo Premium',20:'Gasolina 95 E5 Premium',17:'Gases licuados del petróleo',27:'Diésel Renovable',26:'Adblue',6:'Gasoleo B',23:'Gasolina 95 E10',21:'Gasolina 98 E10',28:'Gasolina Renovable',18:'Gas Natural Comprimido',19:'Gas Natural Licuado',31:'Biogas Natural Comprimido',32:'Biogas Natural Licuado',8:'Biodiesel',16:'Bioetanol',22:'Hidrogeno'};
 const num=s=>{const v=parseFloat(String(s||'').replace(',','.'));return isFinite(v)&&v>0?v:null};
 const dmy=d=>`${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
 const eur=v=>v.toLocaleString('es-ES',{minimumFractionDigits:3,maximumFractionDigits:3})+' €';
@@ -30,8 +31,10 @@ async function check(){
   const f=bg.fuel,pids=[...new Set([...bg.favs.map(x=>x.pid),bg.good?bg.home:null].filter(Boolean))];
   const sent=(await get('bgSent'))||{};const today=dmy(new Date());const msgs=[];
   for(const pid of pids){
-    let list;try{const r=await fetch(API+`EstacionesTerrestres/FiltroProvinciaProducto/${pid}/${f}`,{headers:{Accept:'application/json'}});if(!r.ok)continue;list=(await r.json()).ListaEESSPrecio||[]}catch(e){continue}
-    const by=new Map(list.map(e=>[e.IDEESS,num(e.PrecioProducto)]));
+    let list=[];const pr=e=>num(e.PrecioProducto)??num(e['Precio '+PKEY[f]]);
+    for(const u of [`EstacionesTerrestres/FiltroProvinciaProducto/${pid}/${f}`,`EstacionesTerrestres/FiltroProvincia/${pid}`]){try{const r=await fetch(API+u,{headers:{Accept:'application/json'}});if(!r.ok)continue;list=((await r.json()).ListaEESSPrecio||[]).filter(e=>pr(e));if(list.length)break}catch(e){}}
+    if(!list.length)continue;
+    const by=new Map(list.map(e=>[e.IDEESS,pr(e)]));
     if(bg.alerts)for(const x of bg.favs.filter(z=>z.pid===pid)){
       const p=by.get(x.id);if(p==null)continue;const pe=p-((bg.disc||{})[x.key]||0)/100;
       let why=null;
@@ -41,7 +44,7 @@ async function check(){
       if(why&&!sent[key]){msgs.push(`${x.brand} (${x.town}): ${eur(pe)}, ${why}`);sent[key]=today}
     }
     if(bg.good&&pid===bg.home){
-      const ps=list.map(e=>num(e.PrecioProducto)).filter(Boolean);const avg=ps.reduce((a,b)=>a+b,0)/ps.length;
+      const ps=list.map(pr).filter(Boolean);const avg=ps.reduce((a,b)=>a+b,0)/ps.length;
       let s=0,n=0;for(let i=1;i<=14;i++){const d=new Date();d.setDate(d.getDate()-i);const a=await get(`h|${f}|${pid}|${dmy(d)}`);if(a&&a.length){s+=a.reduce((q,y)=>q+y[1],0)/a.length;n++}}
       if(n>=5&&avg<=s/n*0.99&&!sent['good|'+today]){msgs.push(`Buen momento para repostar: la media de hoy está ${((s/n-avg)*100).toFixed(1).replace('.',',')} cts por debajo de lo normal`);sent['good|'+today]=today}
     }

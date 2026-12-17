@@ -661,7 +661,7 @@ table{width:100%;border-collapse:collapse}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const APPV='3.1';
+const APPV='3.1.1';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 const OSRM='https://router.project-osrm.org';
@@ -734,14 +734,14 @@ const isOpen=h=>state(h).open;
 function openBadge(h){const st=state(h);if(st.open===true)return st.left!=null&&st.left<=60?`<span class="badge soon">Cierra en ${st.left} min</span>`:'<span class="badge open">Abierta</span>';return st.open===false?'<span class="badge closed">Cerrada</span>':'<span class="badge unk">Horario no claro</span>'}
 
 /* ================= procesado (en segundo plano con un Web Worker) ================= */
-function procLive(txt){
+function procLive(txt,pkey,pidDef){
   const j=JSON.parse(txt),list=[];
   for(const e of j.ListaEESSPrecio||[]){
-    const p=num(e.PrecioProducto);if(p==null||p<=0)continue;
+    const p=num(e.PrecioProducto)??(pkey?num(e['Precio '+pkey]):null);if(p==null||p<=0)continue;
     const raw=(e['Rótulo']||'').trim()||'(Sin rótulo)',dir=title(e['Dirección']),town=title(e['Localidad']||e['Municipio']);
-    list.push({id:e.IDEESS,raw,key:bkey(raw),dir,town,prov:title(e['Provincia']),pid:e.IDProvincia,mid:e.IDMunicipio,cp:e['C.P.']||'',hor:e['Horario']||'',lat:num(e['Latitud']),lon:num(e['Longitud (WGS84)']),p,s:fold(dir+' '+town+' '+(e['C.P.']||''))});
+    list.push({id:e.IDEESS,raw,key:bkey(raw),dir,town,prov:title(e['Provincia']||''),pid:e.IDProvincia||pidDef||'',mid:e.IDMunicipio,cp:e['C.P.']||'',hor:e['Horario']||'',lat:num(e['Latitud']),lon:num(e['Longitud (WGS84)']),p,s:fold(dir+' '+town+' '+(e['C.P.']||''))});
   }
-  return {fecha:j.Fecha||'',list};
+  return {fecha:j.Fecha||'',list,nota:j.Nota||'',res:j.ResultadoConsulta||''};
 }
 function procHist(txt){const j=JSON.parse(txt);return (j.ListaEESSPrecio||[]).map(e=>[bkey((e['Rótulo']||'').trim()||'(Sin rótulo)'),num(e.PrecioProducto),e.IDEESS]).filter(x=>x[1]>0)}
 async function netText(url,onProg){
@@ -756,14 +756,14 @@ async function netText(url,onProg){
 let worker=null,wid=0;const wq=new Map();
 try{
   const src=[num,fold,title,bkey,procLive,procHist,netText].map(f=>f.toString()).join('\n')+
-  `\nonmessage=async e=>{const {id,kind,url}=e.data;try{const txt=await netText(url,(g,t)=>postMessage({id,prog:[g,t]}));postMessage({id,res:kind==='live'?procLive(txt):procHist(txt)})}catch(err){postMessage({id,err:String(err&&err.message||err)})}}`;
+  `\nonmessage=async e=>{const {id,kind,url,a}=e.data;try{const txt=await netText(url,(g,t)=>postMessage({id,prog:[g,t]}));postMessage({id,res:kind==='live'?procLive(txt,a&&a.pkey,a&&a.pid):procHist(txt)})}catch(err){postMessage({id,err:String(err&&err.message||err)})}}`;
   worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
   worker.onmessage=e=>{const q=wq.get(e.data.id);if(!q)return;if(e.data.prog){q.p&&q.p(...e.data.prog);return}wq.delete(e.data.id);e.data.err?q.rej(new Error(e.data.err)):q.res(e.data.res)};
-  worker.onerror=()=>{worker=null;for(const [k,q] of wq){wq.delete(k);work(q.kind,q.url,q.p).then(q.res,q.rej)}};
+  worker.onerror=()=>{worker=null;for(const [k,q] of wq){wq.delete(k);work(q.kind,q.url,q.p,q.a).then(q.res,q.rej)}};
 }catch(e){worker=null}
-function work(kind,url,onProg){
-  if(worker)return new Promise((res,rej)=>{const id=++wid;wq.set(id,{res,rej,p:onProg,kind,url});worker.postMessage({id,kind,url})});
-  return netText(url,onProg).then(t=>kind==='live'?procLive(t):procHist(t));
+function work(kind,url,onProg,a){
+  if(worker)return new Promise((res,rej)=>{const id=++wid;wq.set(id,{res,rej,p:onProg,kind,url,a});worker.postMessage({id,kind,url,a})});
+  return netText(url,onProg).then(t=>kind==='live'?procLive(t,a&&a.pkey,a&&a.pid):procHist(t));
 }
 
 /* ================= datos de precios ================= */
@@ -776,7 +776,7 @@ function cPosPid(){return cPos&&cPos.pid||null}
 function habituales(extra=[]){return [...new Set([CFG.home,...extra,...favs.map(x=>x.pid),cPosPid(),$('prov').value].filter(Boolean))]}
 function buildView(f){
   const e=ent(f);
-  const fresher=[...e.pv.entries()].filter(([p,d])=>!d.failed&&(!e.es||d.t>e.es.t));
+  const fresher=[...e.pv.entries()].filter(([p,d])=>!d.failed&&d.list.length&&(!e.es||d.t>e.es.t));
   const parts=[];let list=[];
   if(e.es){const rep=new Set(fresher.map(([p])=>p));list=e.es.list.filter(s=>!rep.has(s.pid));parts.push(['ES',e.es])}
   for(const [p,d] of fresher){list=list.concat(d.list);parts.push([p,d])}
@@ -786,12 +786,22 @@ function buildView(f){
   const brands=[...bm.values()].map(b=>({key:b.key,n:b.n,name:[...b.names.entries()].sort((a,c)=>c[1]-a[1])[0][0]})).sort((a,c)=>c.n-a.n||a.name.localeCompare(c.name));
   const nm=Object.fromEntries(brands.map(b=>[b.key,b.name])),byId=new Map();
   for(const s of list){s.brand=nm[s.key];byId.set(s.id,s)}
-  const tOf=pid=>{const d=e.pv.get(pid);if(d&&!d.failed&&(!e.es||d.t>e.es.t))return d.t;return e.es?e.es.t:null};
+  const tOf=pid=>{const d=e.pv.get(pid);if(d&&!d.failed&&d.list.length&&(!e.es||d.t>e.es.t))return d.t;return e.es?e.es.t:null};
   return e.view={fuel:f,list,brands,byId,es:!!e.es,pids:e.es?null:fresher.map(([p])=>p),has:pid=>!!e.es||fresher.some(([p])=>p===pid),tOf,t:Math.max(...parts.map(([,d])=>d.t))};
 }
+const PKEY={4:'Gasoleo A',1:'Gasolina 95 E5',3:'Gasolina 98 E5',5:'Gasoleo Premium',20:'Gasolina 95 E5 Premium',17:'Gases licuados del petróleo',27:'Diésel Renovable',26:'Adblue',6:'Gasoleo B',23:'Gasolina 95 E10',21:'Gasolina 98 E10',28:'Gasolina Renovable',18:'Gas Natural Comprimido',19:'Gas Natural Licuado',31:'Biogas Natural Comprimido',32:'Biogas Natural Licuado',8:'Biodiesel',16:'Bioetanol',22:'Hidrogeno'};
+/* El Ministerio a veces devuelve la lista vacía para un filtro: se prueba otra consulta antes de rendirse, y nunca se guarda una lista vacía */
 async function fetchLive(f,pid,onProg){
-  const url=BASE+(pid?`EstacionesTerrestres/FiltroProvinciaProducto/${pid}/${f}`:`EstacionesTerrestres/FiltroProducto/${f}`);
-  const r=await work('live',url,onProg);
+  const a={pkey:PKEY[f],pid};let r;
+  if(pid){
+    r=await work('live',BASE+`EstacionesTerrestres/FiltroProvinciaProducto/${pid}/${f}`,onProg,a);
+    if(!r.list.length)r=await work('live',BASE+`EstacionesTerrestres/FiltroProvincia/${pid}`,onProg,a);
+    if(!r.list.length){const es=await work('live',BASE+`EstacionesTerrestres/FiltroProducto/${f}`,onProg,{pkey:PKEY[f]});if(es.list.length){storeLive(f,null,es);r={...es,list:es.list.filter(s=>s.pid===pid)}}}
+  }else r=await work('live',BASE+`EstacionesTerrestres/FiltroProducto/${f}`,onProg,a);
+  if(!r.list.length)throw new Error('El Ministerio no ha devuelto gasolineras'+(r.nota?': '+r.nota:''));
+  return storeLive(f,pid,r);
+}
+function storeLive(f,pid,r){
   const d={t:Date.now(),fecha:r.fecha,list:r.list};
   idb.set(`L|${f}|${pid||'ES'}`,d);
   const e=ent(f);if(pid)e.pv.set(pid,d);else{e.es=d;for(const [p,x] of [...e.pv])if(x.t<=d.t)e.pv.delete(p)}
@@ -800,8 +810,8 @@ async function fetchLive(f,pid,onProg){
 }
 async function loadCached(f,pids){
   const e=ent(f);
-  if(!e.es){const es=await idb.get(`L|${f}|ES`);if(es&&es.list&&Date.now()-es.t<3*86400000)e.es=es}
-  for(const pid of pids)if(!e.pv.has(pid)){const d=await idb.get(`L|${f}|${pid}`);if(d&&d.list&&(!e.es||d.t>e.es.t))e.pv.set(pid,d)}
+  if(!e.es){const es=await idb.get(`L|${f}|ES`);if(es&&es.list&&es.list.length&&Date.now()-es.t<3*86400000)e.es=es}
+  for(const pid of pids)if(!e.pv.has(pid)){const d=await idb.get(`L|${f}|${pid}`);if(d&&d.list&&d.list.length&&(!e.es||d.t>e.es.t))e.pv.set(pid,d)}
 }
 const busy=new Map();let lastErr=null;
 function setBusy(on){$('refresh').classList.toggle('busy',on);$('refresh').disabled=on;setStamp(G.fuel)}
@@ -915,6 +925,7 @@ function openBrands(target){
     const v=G.data;if(!v)return;const qq=fold($('bq').value.trim());
     let list=qq?v.brands.filter(b=>fold(b.name).includes(qq)):v.brands.slice(0,60);
     const shown=new Set(list.map(b=>b.key));list=v.brands.filter(b=>pend.has(b.key)&&!shown.has(b.key)).concat(list);
+    if(!v.brands.length){$('bchips').innerHTML='<span class="mut">Aún no hay precios descargados para mostrar marcas. Pulsa ⟳ arriba.</span>';return}
     $('bchips').innerHTML=list.map(b=>`<button type="button" class="chip" data-k="${esc(b.key)}" aria-pressed="${pend.has(b.key)}">${esc(b.name)} <small>${b.n}</small>${CFG.disc[b.key]?' <span class="badge dto">dto.</span>':''}</button>`).join('')||'<span class="mut">Ninguna marca coincide.</span>';
     $('shF').querySelector('[data-apply]').textContent=pend.size?`Aplicar (${pend.size})`:'Aplicar: todas';
   };
