@@ -189,7 +189,7 @@ def fetch_reve_public():
         if len(data) < per:
             break
         page += 1
-        time.sleep(0.35)  # ritmo tranquilo con el servidor
+        time.sleep(0.2)  # ritmo tranquilo con el servidor
     return out
 
 
@@ -348,12 +348,15 @@ def main():
             continue
         s = next((byid[i] for i in r["ids"] if i in byid), None)
         if s is None:
-            bd = 61
+            # misma ubicación con coordenadas algo distintas: hasta 60 m, o 200 m si el operador coincide
+            rop = set(w for w in re.findall(r"[a-z0-9]{3,}", fold(r["op"])) if w not in ("sl", "sau", "slu", "energia", "sociedad"))
+            bd = 1e9
             for dx in (-0.01, 0, 0.01):
                 for dy in (-0.01, 0, 0.01):
                     for x in grid.get((round(r["la"] + dx, 2), round(r["lo"] + dy, 2)), []):
                         d = hav(x["la"], x["lo"], r["la"], r["lo"])
-                        if d < bd: s, bd = x, d
+                        lim = 200 if rop & set(re.findall(r"[a-z0-9]{3,}", fold(x["op"]))) else 60
+                        if d <= lim and d < bd: s, bd = x, d
         if s is not None:
             matched += 1
             if r["pr"]:
