@@ -475,6 +475,8 @@ table{width:100%;border-collapse:collapse}
 .stop .p small{display:block;font:600 12px "Instrument Sans",sans-serif;color:var(--mut);margin-top:3px}
 .socbar{height:10px;border-radius:5px;background:var(--card);overflow:hidden;margin-top:4px}
 .socbar i{display:block;height:100%;background:var(--acc)}
+.vrow{margin:0 0 12px}.vrow .vl{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-bottom:4px}.vrow .vl span{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.vrow .bar{height:12px;border-radius:6px;background:var(--card);overflow:hidden}.vrow .bar i{display:block;height:100%;background:var(--mut);border-radius:6px}.vrow.lo .bar i{background:var(--ok)}
+#vaPct{accent-color:var(--acc);width:100%}
 .tcl{display:grid;place-content:center;text-align:center;border-radius:50%;color:#fff;background:var(--acc);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);font:700 12px/1.05 "Instrument Sans",sans-serif;cursor:pointer;opacity:.92}
 </style>
 <section class="wrap" id="tab-vcerca" role="tabpanel" hidden>
@@ -519,20 +521,21 @@ table{width:100%;border-collapse:collapse}
 </section>
 
 <section class="wrap" id="tab-vruta" role="tabpanel" hidden>
-  <h2>Planificar la recarga</h2>
-  <p class="lead">Dónde parar a cargar en un viaje: según tu batería, tu coche y el precio de cada punto. Cuenta el desvío y te deja llegar con al menos un 10 % de batería.</p>
+  <h2>Punto de carga óptimo</h2>
+  <p class="lead">El punto donde te sale más barato cargar contando el desvío, cerca de ti o en un viaje (con las paradas que necesitas según tu batería).</p>
+  <div class="seg" role="group" aria-label="Modo" style="margin-bottom:12px"><button type="button" data-rmode="here" aria-pressed="true">Cerca de mí</button><button type="button" data-rmode="route" aria-pressed="false">En un viaje</button></div>
   <div class="obox">
     <div class="grid2">
-      <div class="pt"><label class="fld" for="raQ">Salida</label>
+      <div class="pt"><label class="fld" for="raQ" id="raL">Salida</label>
         <div class="line"><input id="raQ" type="search" placeholder="Dirección o localidad" autocomplete="off"><button class="sb" type="button" id="raGo">Buscar</button><button class="sb" type="button" id="raGps">Mi ubicación</button></div>
         <div class="places" id="raPl"></div><div class="sugs" id="raSug"></div><div class="picked" id="raSel"></div></div>
-      <div class="pt"><label class="fld" for="rbQ">Destino</label>
+      <div class="pt" id="rbBox"><label class="fld" for="rbQ">Destino</label>
         <div class="line"><input id="rbQ" type="search" placeholder="Dirección o localidad" autocomplete="off"><button class="sb" type="button" id="rbGo">Buscar</button></div>
         <div class="places" id="rbPl"></div><div class="sugs" id="rbSug"></div><div class="picked" id="rbSel"></div></div>
     </div>
     <div class="grid4" style="margin-top:12px">
-      <label class="fld">Batería al salir (%)<input id="rSoc" type="number" min="5" max="100" step="5" inputmode="numeric" value="80"></label>
-      <label class="fld">Llegar con al menos (%)<input id="rRes" type="number" min="5" max="50" step="5" inputmode="numeric" value="10"></label>
+      <label class="fld"><span id="rSocL">Batería al salir (%)</span><input id="rSoc" type="number" min="5" max="100" step="5" inputmode="numeric" value="80"></label>
+      <label class="fld" id="rResL">Llegar con al menos (%)<input id="rRes" type="number" min="5" max="50" step="5" inputmode="numeric" value="10"></label>
       <label class="fld">Potencia mínima<select id="rPow"><option value="0">Cualquiera</option><option value="50">50 kW o más</option><option value="100">100 kW o más</option><option value="150">150 kW o más</option></select></label>
       <label class="fld">Desvío máximo<select id="rDmax"><option value="1">1 km</option><option value="5">5 km</option><option value="10">10 km</option></select></label>
     </div>
@@ -563,8 +566,8 @@ table{width:100%;border-collapse:collapse}
   <h2>Más</h2>
   <div class="mas">
     <button type="button" data-tab2="diario"><b id="mDiaT">Diario de repostajes</b><span id="mDiaS">Lo que has gastado, tu consumo real y lo que has ahorrado de verdad.</span></button>
-    <button type="button" data-tab2="evolucion" data-gasonly><b>Evolución de precios</b><span>Si hoy es buen momento y qué día de la semana suele estar más barato.</span></button>
-    <button type="button" data-tab2="ahorro" data-gasonly><b>Calculadora de ahorro</b><span>Cuánto ahorras al año según dónde repostes.</span></button>
+    <button type="button" data-tab2="evolucion"><b>Evolución de precios</b><span>Si hoy es buen momento y qué día de la semana suele estar más barato.</span></button>
+    <button type="button" data-tab2="ahorro"><b>Calculadora de ahorro</b><span>Cuánto ahorras al año según dónde repostes.</span></button>
     <button type="button" data-tab2="ajustes"><b>Ajustes</b><span>Tema, tus vehículos, descuentos, lugares, avisos y datos.</span></button>
   </div>
 </section>
@@ -616,6 +619,27 @@ table{width:100%;border-collapse:collapse}
 <section class="wrap" id="tab-evolucion" role="tabpanel" hidden>
   <button type="button" class="back" data-tab2="mas">← Más</button>
   <h2>Evolución de precios</h2>
+  <div id="vEvo" hidden>
+    <p class="lead">Cómo cambia el precio medio de la recarga pública (sin suscripción) y si hoy es buen momento. El historial empieza el 20 de diciembre de 2026 y crece cada día.</p>
+    <div class="cfil">
+      <label class="fld">Provincia<select id="veProv"></select></label>
+      <label class="fld">Periodo<select id="veDays"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Último año</option></select></label>
+    </div>
+    <p id="veMsg" class="mut"></p>
+    <div id="veOut" hidden>
+      <div class="verdict">
+        <div class="vbig" id="veV"><span class="mut" id="veVk"></span><h3 id="veVh"></h3><div id="veVt"></div></div>
+        <div class="kpi"><span>Carga normal hoy</span><div class="big" id="veAc"></div><em id="veAcx"></em></div>
+        <div class="kpi"><span>Carga rápida hoy</span><div class="big" id="veDc"></div><em id="veDcx"></em></div>
+        <div class="kpi"><span>Tu luz en casa</span><div class="big" id="veHome"></div><em id="veHomex"></em></div>
+        <div class="kpi"><span>Más barato hoy</span><div class="big" id="veMin"></div><em id="veMinx"></em></div>
+      </div>
+      <div class="chart"><svg id="veSvg" role="img" aria-label="Gráfico de evolución del precio de la recarga"></svg><div class="ckey" id="veKey"></div><p class="note" id="veNote"></p></div>
+      <div id="veWd" hidden style="margin-top:22px"><h3 style="font-size:26px">Mejor día para cargar</h3><p id="veWdT" style="margin:6px 0 0"></p><div class="wd" id="veWdB"></div><p class="note" id="veWdN"></p></div>
+      <div id="veEv" style="margin-top:24px" hidden><h3 style="font-size:26px">Qué puede mover el precio</h3><p class="mut" id="veEvN" style="margin:6px 0 0;font-size:14px"></p><div class="evs" id="veEvL"></div></div>
+    </div>
+  </div>
+  <div id="gEvo">
   <p class="lead">Cómo ha cambiado el precio en una provincia y si hoy es buen momento para repostar. El gráfico se va dibujando a medida que llegan los días.</p>
   <div class="cfil">
     <label class="fld">Provincia<select id="eProv"></select></label>
@@ -648,6 +672,7 @@ table{width:100%;border-collapse:collapse}
       <button class="sb" type="button" id="eFill" hidden>Completar con todos los días</button>
     </div>
   </div>
+  </div>
 </section>
 
 <section class="wrap" id="tab-favoritas" role="tabpanel" hidden>
@@ -669,6 +694,22 @@ table{width:100%;border-collapse:collapse}
 <section class="wrap" id="tab-ahorro" role="tabpanel" hidden>
   <button type="button" class="back" data-tab2="mas">← Más</button>
   <h2>Calculadora de ahorro</h2>
+  <div id="vAho" hidden>
+    <p class="lead">Cuánto te cuesta al mes cargar en casa o en la calle, con los datos de tu coche, tus tarifas y los puntos de tu zona.</p>
+    <div class="grid4">
+      <label class="fld">Km al mes<input id="vaKm" type="number" min="0" step="50" inputmode="numeric"></label>
+      <label class="fld">Consumo (kWh/100 km)<input id="vaCons" type="number" min="8" max="40" step="0.1" inputmode="decimal"></label>
+      <label class="fld">Luz en casa (€/kWh)<input id="vaHome" type="number" min="0" max="1" step="0.001" inputmode="decimal" placeholder="p. ej. 0,15"></label>
+      <label class="fld">Cargas en casa (%)<input id="vaPct" type="range" min="0" max="100" step="10" value="80"><small id="vaPctT"></small></label>
+    </div>
+    <p class="mut" id="vaZone" style="font-size:14px"></p>
+    <div class="res">
+      <div><span class="mut" id="vaSaveK">Ahorro al año cargando en casa</span><div class="save" id="vaYear">–</div><div id="vaMonth" class="mut"></div></div>
+      <div id="vaBars"></div>
+    </div>
+    <p class="note" id="vaNote"></p>
+  </div>
+  <div id="gAho">
   <p class="lead">Cuánto ahorras al mes y al año según dónde repostes, con los datos de tu coche de Ajustes y tus descuentos.</p>
   <div class="grid4">
     <label class="fld">Km al mes<input id="aKm" type="number" min="0" step="50" inputmode="numeric"></label>
@@ -699,6 +740,7 @@ table{width:100%;border-collapse:collapse}
       <p class="note" id="aNote"></p>
     </div>
   </div>
+</div>
 </section>
 
 <style>
@@ -841,7 +883,7 @@ table{width:100%;border-collapse:collapse}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const APPV='3.6';
+const APPV='3.7';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 const OSRM='https://router.project-osrm.org';
@@ -1220,6 +1262,7 @@ function showTab(t){
   $('vbar').hidden=!G.ev||!['vcerca','vmapa','vfav'].includes(t);
   if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
   if(VTABS.includes(t))VRENDER[t]();
+  else if(G.ev&&(t==='evolucion'||t==='ahorro'))RENDER[t]();
   else if(t==='ajustes')RENDER.ajustes();else if(t==='mas'||t==='diario')RENDER[t]&&RENDER[t]();else renderTab();
   setTimeout(()=>{if(t==='precios'){initMap();map&&map.invalidateSize()}if(t==='optima'){initOMap();omap&&omap.invalidateSize()}if(t==='vmapa'){initVMap();vmap&&vmap.invalidateSize()}if(t==='vruta'&&rmap)rmap.invalidateSize()},0);
 }
@@ -1623,7 +1666,7 @@ $('eFill').addEventListener('click',async()=>{
   await pool(want,3,async ds=>{await histDay(f,pid,ds);k++;$('eFill').textContent=`Descargando ${k}/${want.length}…`});
   $('eFill').disabled=false;$('eFill').textContent='Completar con todos los días';if(+$('eDays').value<28)$('eDays').value='30';evo=null;runEvo();
 });
-RENDER.evolucion=function(){const key=[G.fuel,$('eProv').value,+$('eDays').value,[...G.sel].sort().join()].join('|');if(evo&&evo.key===key){showEvo();return}runEvo()};
+RENDER.evolucion=function(){$('vEvo').hidden=!G.ev;$('gEvo').hidden=G.ev;if(G.ev)return vEvoRender();const key=[G.fuel,$('eProv').value,+$('eDays').value,[...G.sel].sort().join()].join('|');if(evo&&evo.key===key){showEvo();return}runEvo()};
 
 /* ================= pestaña: Favoritas (minigráfico y avisos) ================= */
 let favRun=0;const spark=new Map();
@@ -1707,6 +1750,7 @@ function aPrice(which){
   return man>0?{p:man,t:`Precio indicado: ${eur(man)}`}:{p:null,t:'Escribe un precio.'};
 }
 RENDER.ahorro=function(){
+  $('vAho').hidden=!G.ev;$('gAho').hidden=G.ev;if(G.ev)return vAhoRender();
   const fo=favOpts();
   for(const id of ['aRefFav','aAltFav']){const prev=$(id).value||store.get(id);$(id).innerHTML=fo||'<option value="">(sin favoritas disponibles)</option>';if(prev&&[...$(id).options].some(o=>o.value===prev))$(id).value=prev}
   if(!store.get('aRef'))$('aRef').value=fo?'fav':'pavg';
@@ -2052,9 +2096,8 @@ function setAppMode(m,quiet){
   document.documentElement.classList.toggle('evm',ev);
   document.querySelector('meta[name=theme-color]').content=ev?'#0a8a43':'#ff4a1c';
   $('appT').textContent='TusRepostajes';
-  document.querySelector('[data-tab=optima] span').textContent=ev?'Ruta':'Óptima';
-  document.querySelector('[data-tab=favoritas] span').textContent=ev?'Favoritos':'Favoritas';
   document.querySelectorAll('[data-gasonly]').forEach(x=>x.hidden=ev);
+  $('vEvo').hidden=!ev;$('gEvo').hidden=ev;$('vAho').hidden=!ev;$('gAho').hidden=ev;dirty.add('evolucion');dirty.add('ahorro');
   drawCarChips();
   if(was!==ev||!quiet){const t=G.tab;showTab(ev?(VMAP[t]||t):(RVMAP[t]||t))}
   if(!ev&&CFG.homeAuto){setCfg('homeAuto',false);(async()=>{let p=cPos;if(!p)try{p=await gps()}catch(e){}if(p){const pid=await pidAt(p.lat,p.lon);if(pid){setCfg('home',pid);$('eProv').value=pid;$('prov').value=pid;ensure(G.fuel,{extra:[pid]}).catch(()=>{})}}})()}
@@ -2147,12 +2190,14 @@ function openCharger(s){
   openSheet(s.brand,`<div class="pp"><div><b>${esc(s.name)}</b></div><div class="m">${esc(s.dir)}${s.town?' · '+esc(s.town):''}${s.p?' · '+esc(title(s.p)):''}</div>
     ${x.ok&&x.pr?`<div class="est">${c?`Con tu <b>${esc(c.name)}</b>: `:''}cargar <b>${x.E} kWh</b> (de 20 % a 80 %) cuesta unos <b>${x.free?'0 €':eur2(x.cost)}</b> en <b>${fmin(x.min)}</b> a ${Math.round(x.kw)} kW${x.sub?` con tu tarifa${x.pub!=null?` (sin ella, ${eur2(x.pub*x.E)})`:''}`:''}${x.pr.t&&!x.sub?'. Cobra por minuto: cuanto más lento cargue tu coche, más pagas':''}.${CFG.homeKwh?` En casa te costaría unos ${eur2(CFG.homeKwh*x.E)}.`:''}</div>`:x.ok?`<div class="est">El operador no publica el precio en el mapa oficial. Cargar ${x.E} kWh a ${Math.round(x.kw)} kW tardaría unos ${fmin(x.min)}.</div>`:`<div class="est">⚠ Ninguno de sus conectores vale para tu ${esc(c?c.name:'coche')}.</div>`}
     ${tar?`<div class="tarif">${tar}</div><p class="m" style="font-size:13px">Precio sin suscripción declarado por el operador en el mapa REVE${s.stT&&Date.now()-s.stT<15*60000?', consultado ahora':s.pu?', sin cambios desde el '+new Date(s.pu).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):''}. Con su app o tarjeta puede ser distinto.</p>`:''}
+    ${fav?`<div class="est" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="vAl">🔔 Avísame si baja de</label><input id="vAl" type="number" min="0" max="2" step="0.01" inputmode="decimal" placeholder="€/kWh" value="${(vfavs.find(f=>f.id===s.id)||{}).al??''}" style="width:110px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px"> <span class="m">€/kWh</span></div>`:''}
     <div id="vLive" class="m" hidden></div>
     <div class="conns">${conns}</div>
     <div class="m">${s.hor?openBadge(s.hor)+' '+esc(s.hor):'Horario no indicado'}</div>
     ${s.pay&&s.pay.length?`<div class="m">Pago: ${esc(s.pay.join(', '))}</div>`:''}
     <div class="acts"><a class="go1" href="${navUrl(s)}" target="_blank" rel="noopener">Ir con ${NAVS[CFG.nav in NAVS?CFG.nav:'google'][0]}</a><button type="button" class="fav" data-vact="fav" data-id="${esc(s.id)}" aria-pressed="${fav}">${fav?'★ Favorito':'☆ Favorito'}</button><button type="button" data-vact="share" data-id="${esc(s.id)}">Compartir</button><button type="button" data-vact="log" data-id="${esc(s.id)}">⚡ He cargado aquí</button><button type="button" data-vact="map" data-id="${esc(s.id)}">Ver en el mapa</button><button type="button" data-vact="sub" data-id="${esc(s.id)}">${x.sub?'Cambiar mi tarifa':'Tengo su app o tarjeta'}</button></div></div>`);
   if(s.rv)liveStatus(s,c);
+  const al=$('vAl');if(al)al.addEventListener('change',()=>{const f=vfavs.find(x=>x.id===s.id);if(!f)return;const v=parseFloat(String(al.value).replace(',','.'));f.al=v>0&&v<2?v:null;store.set('vfavs',vfavs);syncVBg();regSync();toast(f.al?`Te avisaremos si baja de ${ekwh(f.al)}/kWh`:'Aviso quitado')});
 }
 let vfavs=store.get('vfavs')||[];
 document.addEventListener('click',async e=>{
@@ -2284,7 +2329,7 @@ for(const k of ['a','b']){
 $('raGps').addEventListener('click',async()=>{$('raSel').textContent='Buscando…';try{const p=await gps();setRP('a',{...p,label:'Tu ubicación'})}catch(e){$('raSel').textContent='No se pudo obtener tu ubicación.'}});
 for(const id of ['rSoc','rRes','rPow','rDmax']){const v=store.get(id);if(v!=null)$(id).value=v;$(id).addEventListener('change',()=>store.set(id,$(id).value))}
 if(store.get('rPow')==null)$('rPow').value='50';if(store.get('rDmax')==null)$('rDmax').value='5';
-VRENDER.vruta=function(){dirty.delete('vruta');const c=evCar();
+VRENDER.vruta=function(){dirty.delete('vruta');drawRMode();const c=evCar();
   drawPlaces($('raPl'),x=>setRP('a',x));drawPlaces($('rbPl'),x=>setRP('b',x));
   $('rCarInfo').innerHTML=c?`Con tu <b>${esc(c.name)}</b>: ${c.bat} kWh útiles, ${c.kwh} kWh/100 km → unos ${Math.round(c.bat/c.kwh*100)} km con la batería llena. <a href="#" data-qa="editcar" style="color:inherit">Cambiar datos</a>`:`Añade tu coche eléctrico para planificar. ${qa([['addcar','Añadir coche']])}`;
   setTimeout(()=>{if(rmap)rmap.invalidateSize()},0)};
@@ -2295,6 +2340,7 @@ function project(lat,lon,line,cum){const kx=111.32*Math.cos(lat*Math.PI/180),ky=
   return {d:Math.sqrt(best),al}}
 function rMsg(h,err){$('rMsg').innerHTML=h;$('rMsg').style.color=err?'var(--acc)':'';$('rMsg').style.fontWeight=err?'600':''}
 $('rCalc').addEventListener('click',async()=>{
+  if(rMode==='here'){$('rCalc').disabled=true;try{await rHere()}catch(e){rMsg('No se ha podido calcular ahora.',true)}$('rCalc').disabled=false;return}
   const c=evCar();if(!c)return rMsg(`Primero añade tu coche eléctrico. ${qa([['addcar','Añadir coche']])}`,true);
   if(!RP.a||!RP.b)return rMsg('Elige la salida y el destino.',true);
   const soc0=Math.min(100,Math.max(5,+$('rSoc').value||80)),res=Math.min(50,Math.max(5,+$('rRes').value||10)),pmin=+$('rPow').value,dmax=+$('rDmax').value;
@@ -2339,7 +2385,7 @@ function drawRoute(){
   for(const o of R.cand.slice(0,800))if(!R.stops.includes(o))L.circleMarker([o.s.lat,o.s.lon],{radius:4,weight:0,fillColor:'#8a8f98',fillOpacity:.7}).on('click',()=>openCharger(o.s)).addTo(rlayer);
   R.stops.forEach((o,i)=>L.marker([o.s.lat,o.s.lon],{icon:L.divIcon({className:'',html:`<div class="cl" style="--c:var(--acc);width:34px;height:34px;font-size:15px">${i+1}</div>`,iconSize:[34,34]})}).on('click',()=>openCharger(o.s)).addTo(rlayer));
   rmap.fitBounds(L.latLngBounds(R.line).pad(.08));
-  $('rStopsT').hidden=false;
+  $('rStopsT').hidden=false;$('rStopsT').textContent='Paradas';
   const stH=R.stops.map((o,i)=>`<div class="stop" data-vid="${esc(o.s.id)}"><i>${i+1}</i><div><div class="t">${esc(o.s.brand)} ${kwBadge(o.x.pmax)}</div><div class="s">km ${Math.round(o.al)}${o.d>0.3?` · desvío ${fmtD(o.d)}`:''} · llegas con ${Math.round(o.arr)} % y cargas hasta ${Math.round(o.need)} % (${Math.round(o.E)} kWh, ${fmin(o.x.min)})</div><div class="socbar"><i style="width:${Math.round(o.need)}%"></i></div></div><div class="p">${o.cost!=null?(o.cost<0.005?'Gratis':eur2(o.cost)):'<span class="nopr">Sin precio</span>'}<small>${o.x.pr?ekwh(o.x.pk)+'/kWh':'&nbsp;'}</small></div></div>`).join('');
   if(R.fail!=null){$('rStops').innerHTML=stH+`<div class="empty">${R.stops.length?'Después de esta parada':'Con '+R.soc0+' % de batería y tus filtros'} no hay ningún punto compatible al alcance a partir del km ${Math.round(R.fail)}.${qa([...(+$('rPow').value?[['rpow0','Cualquier potencia']]:[]),...(+$('rDmax').value<10?[['rdmax10','Desvío de hasta 10 km']]:[]),['rsoc100','Salir con el 100 %']])}</div>`}
   else $('rStops').innerHTML=stH||'<p class="mut">Tu batería te alcanza para todo el viaje. Abajo tienes puntos de la ruta por si quieres cargar igualmente.</p>';
@@ -2437,14 +2483,15 @@ $('sEvAl').addEventListener('change',()=>{setCfg('evalert',$('sEvAl').checked);s
 /* ================= avisos de bajada en puntos favoritos ================= */
 function prE(pr){const o={};for(const k of ['ac','dc'])if(pr&&pr[k]&&pr[k].e)o[k]=pr[k].e;return o}
 async function syncVBg(){const old=(await idb.get('vbg'))||{};const base=old.base||{};
-  const favsB=vfavs.map(f=>({id:f.id,i:f.i,t:tkey(f.la,f.lo),n:opName(f.op)+(f.m?' ('+title(f.m)+')':'')}));
+  const favsB=vfavs.map(f=>({id:f.id,i:f.i,t:tkey(f.la,f.lo),n:opName(f.op)+(f.m?' ('+title(f.m)+')':''),al:f.al||null}));
   for(const f of vfavs)if(!base[f.id])base[f.id]=prE(f.pr);
   await idb.set('vbg',{on:CFG.notif&&CFG.evalert!==false,favs:favsB,base,gen:old.gen||(EV.meta&&EV.meta.generated)||null})}
 async function vCheckFavs(){
   const m=EV.meta;if(!m||!vfavs.length||CFG.evalert===false)return;const bg=(await idb.get('vbg'))||{};if(bg.gen===m.generated)return;
   const base=bg.base||{},msgs=[];
   for(const f of vfavs){const l=await evTile(tkey(f.la,f.lo));const s=l.find(x=>x.id===f.id);if(!s)continue;const now=prE(s.pr),b=base[f.id]||{};
-    for(const k of Object.keys(now))if(b[k]&&b[k]-now[k]>=0.02)msgs.push(`⚡ ${s.brand}${s.town?' ('+s.town+')':''}: ${ekwh(now[k])}/kWh en carga ${k==='dc'?'rápida':'normal'} (antes ${ekwh(b[k])})`);
+    const lowK=Object.keys(now).sort((a,c2)=>now[a]-now[c2])[0];if(f.al&&lowK&&now[lowK]<=f.al&&!(b[lowK]&&b[lowK]<=f.al))msgs.push(`${s.brand}${s.town?' ('+s.town+')':''}: ${ekwh(now[lowK])}/kWh, por debajo de tu aviso (${ekwh(f.al)})`);
+    else for(const k of Object.keys(now))if(b[k]&&b[k]-now[k]>=0.02)msgs.push(`⚡ ${s.brand}${s.town?' ('+s.town+')':''}: ${ekwh(now[k])}/kWh en carga ${k==='dc'?'rápida':'normal'} (antes ${ekwh(b[k])})`);
     base[f.id]=now;Object.assign(f,{pr:s.pr,pu:s.pu})}
   store.set('vfavs',vfavs);await idb.set('vbg',Object.assign(bg,{base,gen:m.generated,on:CFG.notif&&CFG.evalert!==false}));
   if(msgs.length){$('alertsT').textContent='🔔 '+msgs.join(' · ');$('alerts').hidden=false;notify('bajada en tus puntos de carga',msgs.join('\n'))}
@@ -2486,6 +2533,102 @@ function evDiario(){
   $('dList').innerHTML=vlogs.length?vlogs.slice().reverse().map((x,i)=>`<div class="rowc" data-vlog="${vlogs.length-1-i}"><div><div class="t">${x.home?'🏠 En casa':esc(x.brand||'Carga')}</div><div class="s">${new Date(x.t).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})} · ${x.kwh.toLocaleString('es-ES')} kWh${x.kwh?` a ${ekwh(x.eur/x.kwh)}/kWh`:''}</div></div><div class="p">${eur2(x.eur)}<small>${x.km?x.km.toLocaleString('es-ES')+' km':'&nbsp;'}</small></div><span></span></div>`).join(''):'<div class="empty">Aún no hay cargas. En la ficha de un punto pulsa «⚡ He cargado aquí», o añade una a mano (también las de casa).</div>';
 }
 $('dList').addEventListener('click',e=>{const r=e.target.closest('[data-vlog]');if(r){e.stopPropagation();evLogForm(null,vlogs[+r.dataset.vlog])}},true);
+
+/* ================= Óptima de recarga: cerca de mí ================= */
+let rMode=store.get('rmode')||'here';
+function drawRMode(){document.querySelectorAll('[data-rmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rmode===rMode));const here=rMode==='here';
+  $('rbBox').hidden=here;$('rResL').hidden=here;$('raL').textContent=here?'Dónde estás':'Salida';$('rSocL').textContent=here?'Batería ahora (%)':'Batería al salir (%)';$('rCalc').textContent=here?'Buscar el punto óptimo':'Planificar recarga';
+  if(here&&!RP.a&&cPos)setRP('a',{...cPos,label:cPos.label||'Tu ubicación'})}
+document.querySelectorAll('[data-rmode]').forEach(b=>b.addEventListener('click',()=>{rMode=b.dataset.rmode;store.set('rmode',rMode);drawRMode();$('rOut').hidden=true;rMsg('')}));
+async function rHere(){
+  const c=evCar();if(!c)return rMsg(`Primero añade tu coche eléctrico. ${qa([['addcar','Añadir coche']])}`,true);
+  if(!RP.a)return rMsg('Indica dónde estás.',true);
+  const soc=Math.min(95,Math.max(1,+$('rSoc').value||30)),pmin=+$('rPow').value,dmax=+$('rDmax').value,E=Math.max(5,Math.round(c.bat*(80-Math.min(soc,75))/100));
+  rMsg('Buscando puntos cercanos…');const all=await evArea(RP.a.lat,RP.a.lon,dmax+1);
+  const known=[],L=[];
+  for(const s of all){const d=hav(RP.a.lat,RP.a.lon,s.lat,s.lon)*1.3;if(d>dmax*1.3)continue;const save=VF.compat;VF.compat=true;const x=evCalc(s,c,E);VF.compat=save;if(!x.ok||x.pmax<pmin)continue;if(VF.ops.size&&!VF.ops.has(bkey(opName(s.op))))continue;if(x.pr)known.push(x.pk);L.push({s,x,d})}
+  if(!L.length){rMsg(`No hay puntos compatibles a menos de ${dmax} km con esa potencia.${qa([...(pmin?[['rpow0','Cualquier potencia']]:[]),...(dmax<10?[['rdmax10','Hasta 10 km']]:[])])}`,true);return}
+  for(const o of L){o.det=o.x.pr?2*o.d*c.kwh/100*o.x.pk:null;o.tot=o.x.pr?o.x.cost+o.det:null}
+  const pr=L.filter(o=>o.tot!=null).sort((a,b)=>a.tot-b.tot||a.d-b.d);rMsg('');
+  $('rOut').hidden=false;initRMap();setTimeout(()=>rmap.invalidateSize(),0);rlayer.clearLayers();
+  const b=pr[0];
+  $('rSumK').textContent=`Cerca de ${RP.a.label} · cargar ${E} kWh (del ${soc} % al 80 %) · ${c.name}`;
+  const e0=v=>v<0.005?'Gratis':eur2(v);$('rSumT').textContent=b?`${b.s.brand}: ${b.tot<0.005?'gratis':eur2(b.tot)+' en total'}`:'Ningún punto cercano publica precio';
+  $('rFacts').innerHTML=b?[[e0(b.x.cost),'la carga'],[e0(b.det),`ir y volver (${fmtD(b.d)})`],[fmin(b.x.min),`a ${Math.round(b.x.kw)} kW`],...(CFG.homeKwh?[[eur2(CFG.homeKwh*E),'en casa']]:[]),...(pr.length>1?[[eur2(pr[Math.floor(pr.length/2)].tot-b.tot),'ahorro frente al punto típico']]:[])].map(([x,y])=>`<div><b>${x}</b><span>${y}</span></div>`).join(''):'';
+  for(const o of L)window.L.circleMarker([o.s.lat,o.s.lon],{radius:o===b?11:6,color:'#fff',weight:2,fillColor:o.tot==null?'#8a8f98':col(pr.length>1?(o.tot-b.tot)/((pr[pr.length-1].tot-b.tot)||1):0),fillOpacity:1}).on('click',()=>openCharger(o.s)).addTo(rlayer);
+  window.L.circleMarker([RP.a.lat,RP.a.lon],{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).bindTooltip('Estás aquí').addTo(rlayer);
+  rmap.fitBounds(window.L.latLngBounds([[RP.a.lat,RP.a.lon],...L.map(o=>[o.s.lat,o.s.lon])]).pad(.1));
+  $('rStopsT').hidden=false;$('rStopsT').textContent='Los más baratos contando el desvío';
+  $('rStops').innerHTML=pr.slice(0,10).map((o,i)=>`<div class="stop" data-vid="${esc(o.s.id)}"><i>${i+1}</i><div><div class="t">${esc(o.s.brand)} ${kwBadge(o.x.pmax)}</div><div class="s">${fmtD(o.d)} · carga ${e0(o.x.cost)} + desvío ${e0(o.det)} · ${fmin(o.x.min)}${o.x.sub?' · tu tarifa':''}</div></div><div class="p">${e0(o.tot)}<small>${o.x.free?'punto gratuito':ekwh(o.x.pk)+'/kWh'}</small></div></div>`).join('');
+  const np=L.filter(o=>o.tot==null);$('rAltS').textContent=np.length?`${np.length} punto${np.length>1?'s':''} cercano${np.length>1?'s':''} no publica${np.length>1?'n':''} precio:`:'';
+  $('rAlt').innerHTML=np.slice(0,8).sort((a,b)=>a.d-b.d).map(o=>vRow(o.s,o.x,{sub:fmtD(o.d)})).join('');
+}
+
+/* ================= Evolución de la recarga ================= */
+let VH=null;
+async function vHist(){if(VH&&Date.now()-VH.t<3600000)return VH.h;try{const r=await fetch('ev/hist.json',{cache:'no-cache'});if(!r.ok)throw 0;const h=await r.json();VH={t:Date.now(),h};idb.set('ev|hist',h);return h}catch(e){const h=await idb.get('ev|hist');if(h)VH={t:Date.now()-3000000,h};return h}}
+async function vEvoRender(){
+  const h=await vHist();if(!h||!h.days.length){$('veOut').hidden=true;$('veMsg').textContent='Todavía no hay historial de precios de recarga.';return}
+  const sel=$('veProv'),pvs=[...new Set(h.days.flatMap(d=>Object.keys(d.pv)))].filter(p=>p!=='ES').sort((a,b)=>a.localeCompare(b,'es'));
+  if(!sel.options.length){sel.innerHTML='<option value="ES">Toda España</option>'+pvs.map(p=>`<option value="${esc(p)}">${esc(title(p))}</option>`).join('');const home=title(PNAME[CFG.home]||'');sel.value=store.get('veprov')||(pvs.find(p=>fold(p)===fold(home))||'ES')}
+  const pv=sel.value,days=+$('veDays').value,from=new Date(Date.now()-days*864e5).toISOString().slice(0,10);
+  const D=h.days.filter(d=>d.d>=from&&d.pv[pv]).map(d=>({d:new Date(d.d+'T12:00:00'),ac:d.pv[pv][0]&&d.pv[pv][0][0],dc:d.pv[pv][1]&&d.pv[pv][1][0],mn:d.pv[pv][0]&&d.pv[pv][0][1],n:(d.pv[pv][0]||[0,0,0])[2]}));
+  if(!D.length){$('veOut').hidden=true;$('veMsg').textContent='No hay datos de esa provincia.';return}
+  $('veMsg').textContent='';$('veOut').hidden=false;const T=D[D.length-1],avg=k=>{const v=D.map(x=>x[k]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const aAc=avg('ac'),aDc=avg('dc');
+  $('veAc').textContent=T.ac?ekwh(T.ac):'–';$('veAcx').textContent=T.ac?`media por kWh · ${T.n} puntos`:'';
+  $('veDc').textContent=T.dc?ekwh(T.dc):'–';$('veDcx').textContent=T.dc?'media por kWh':'';
+  $('veHome').textContent=CFG.homeKwh?ekwh(CFG.homeKwh):'–';$('veHomex').innerHTML=CFG.homeKwh&&T.ac?`${Math.round((1-CFG.homeKwh/T.ac)*100)} % más barata que la calle`:'<a href="#ajustes" style="color:inherit">indícala en Ajustes</a>';
+  $('veMin').textContent=T.mn?ekwh(T.mn):'–';$('veMinx').textContent=T.mn?'el punto más barato (AC)':'';
+  const dev=D.length>2&&aAc?(T.ac-aAc)/aAc:0;const vb=$('veV');vb.className='vbig'+(dev<-0.01?' good':dev>0.01?' bad':'');
+  $('veVk').textContent=`${pv==='ES'?'España':title(pv)} · ${D.length} día${D.length>1?'s':''} de datos`;
+  $('veVh').textContent=D.length<3?'Aún pocos datos':dev<-0.01?'Buen momento para cargar fuera':dev>0.01?'La recarga pública está más cara de lo normal':'Precio normal';
+  $('veVt').textContent=D.length<3?'El historial se completa cada día; en una semana verás la tendencia.':`La carga normal está ${Math.abs(dev*100).toFixed(1).replace('.',',')} % ${dev<0?'por debajo':'por encima'} de la media del periodo.${CFG.homeKwh?' En casa sigue siendo más barato.':''}`;
+  const svg=$('veSvg'),W=svg.clientWidth||600,H=280,pl=54,prr=14,pt=14,pb=30;const ser=[{k:'ac',n:'Carga normal (AC)',c:'var(--acc)'},{k:'dc',n:'Carga rápida (DC)',c:'var(--ink)'}];if(CFG.homeKwh)ser.push({k:'home',n:'Tu luz en casa',c:'var(--ok)'});
+  D.forEach(x=>x.home=CFG.homeKwh||null);const vals=D.flatMap(x=>ser.map(q=>x[q.k])).filter(v=>v!=null);let y0=Math.min(...vals),y1=Math.max(...vals);const pv2=Math.max((y1-y0)*.12,.01);y0-=pv2;y1+=pv2;
+  const t0=D[0].d.getTime(),t1=T.d.getTime(),X=x=>pl+(W-pl-prr)*(t1===t0?.5:(x.d.getTime()-t0)/(t1-t0)),Y=v=>pt+(H-pt-pb)*(1-(v-y0)/(y1-y0));let g='';
+  for(let k=0;k<=4;k++){const v=y0+(y1-y0)*k/4,y=Y(v);g+=`<line x1="${pl}" x2="${W-prr}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${pl-8}" y="${y+4}" text-anchor="end" style="fill:var(--mut);font-size:12px">${v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})}</text>`}
+  const fd=d=>d.toLocaleDateString('es-ES',{day:'numeric',month:'short'});for(const i of [...new Set([0,Math.floor((D.length-1)/2),D.length-1])])g+=`<text x="${X(D[i])}" y="${H-8}" text-anchor="${D.length===1?'middle':i===0?'start':i===D.length-1?'end':'middle'}" style="fill:var(--mut);font-size:12px">${fd(D[i].d)}</text>`;
+  for(const q of ser){let pth='',pen=false;D.forEach(x=>{const v=x[q.k];if(v==null){pen=false;return}pth+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(v).toFixed(1);pen=true});g+=`<path d="${pth}" fill="none" style="stroke:${q.c}" stroke-width="${q.k==='home'?2:3}" stroke-linejoin="round"${q.k==='home'?' stroke-dasharray="5 4"':''}/>`;if(q.k!=='home')D.forEach(x=>{if(x[q.k]!=null)g+=`<circle cx="${X(x)}" cy="${Y(x[q.k])}" r="${x===T?5:2.5}" style="fill:${q.c}"/>`})}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';svg.innerHTML=g;$('veKey').innerHTML=ser.map(q=>`<span><i style="background:${q.c}"></i>${q.n}</span>`).join('');
+  $('veNote').textContent='Media del precio sin suscripción que publican los operadores en el mapa REVE, con IVA. Se guarda un valor al día.';
+  /* mejor día: con 3 semanas o más */
+  const by=Array.from({length:7},()=>[]);for(const x of D){if(!x.ac)continue;const near=D.filter(y=>y.ac&&Math.abs(y.d-x.d)<=3.5*864e5);if(near.length<3)continue;const m=near.reduce((a,y)=>a+y.ac,0)/near.length;by[(x.d.getDay()+6)%7].push(x.ac-m)}
+  const ok=by.filter(a=>a.length>=2).length>=5;$('veWd').hidden=false;
+  if(!ok){$('veWdT').textContent=`Hacen falta unas 3 semanas de datos para saberlo (ahora hay ${D.length} día${D.length>1?'s':''}).`;$('veWdB').innerHTML='';$('veWdN').textContent=''}
+  else{const N=['L','M','X','J','V','S','D'],full=['lunes','martes','miércoles','jueves','viernes','sábados','domingos'],av=by.map(a=>a.length>=2?a.reduce((x,y)=>x+y,0)/a.length:null),okd=av.map((v,i)=>[v,i]).filter(x=>x[0]!=null),lo=okd.reduce((a,b)=>b[0]<a[0]?b:a),hi=okd.reduce((a,b)=>b[0]>a[0]?b:a),sp=Math.max(hi[0]-lo[0],.0005);
+    $('veWdT').innerHTML=hi[0]-lo[0]<0.005?'El día de la semana apenas cambia el precio de la recarga.':`Los <b>${full[lo[1]]}</b> la recarga suele estar unos <b>${((hi[0]-lo[0])*100).toFixed(1).replace('.',',')} céntimos/kWh</b> más barata que los ${full[hi[1]]}.`;
+    $('veWdB').innerHTML=av.map((v,i)=>`<div class="${v!=null&&i===lo[1]?'lo':v!=null&&i===hi[1]?'hi':''}"><small>${v==null?'–':((v*100)>0?'+':'')+(Math.round(v*1000)/10).toLocaleString('es-ES')}</small><i style="height:${v==null?6:Math.round(14+96*(v-lo[0])/sp)}px"></i><b>${N[i]}</b><small>${by[i].length} d</small></div>`).join('');$('veWdN').textContent='Céntimos por encima (+) o por debajo (−) de la media de esos días.'}
+  /* eventos de electricidad */
+  const E0=await loadEvents();const now=new Date();now.setHours(0,0,0,0);const evs=(E0.events||[]).filter(e=>e.fuels==='ev'||e.fuels==='electricidad').filter(e=>!e.date||new Date((e.end||e.date)+'T00:00:00')>=now);
+  $('veEv').hidden=!evs.length;if(evs.length){$('veEvN').textContent='Medidas y hechos con fuente que pueden cambiar el precio de la luz o de la recarga.';$('veEvL').innerHTML=evs.map(e=>`<div class="ev ${e.dir}"><div class="h"><b>${esc(e.title)}</b><span class="d">${e.date?new Date(e.date+'T00:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'sin fecha'}</span></div><div><span class="im">${e.dir==='up'?'▲ Puede subir':e.dir==='down'?'▼ Puede bajar':'● Efecto incierto'}${e.impact?' · '+esc(e.impact):''}</span></div><p>${esc(e.detail)}</p><div class="src">Fuente: ${(e.sources||[]).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')}</div></div>`).join('')}
+}
+$('veProv').addEventListener('change',()=>{store.set('veprov',$('veProv').value);vEvoRender()});$('veDays').addEventListener('change',vEvoRender);
+new ResizeObserver(()=>{if(G.ev&&!$('tab-evolucion').hidden&&VH)vEvoRender()}).observe($('veSvg'));
+
+/* ================= Ahorro de recarga: casa frente a la calle ================= */
+async function vAhoRender(){
+  const c=evCar();$('vaKm').value=$('vaKm').value||CFG.km||1000;$('vaCons').value=$('vaCons').value||(c?c.kwh:16);$('vaHome').value=$('vaHome').value||CFG.homeKwh||'';
+  if(store.get('vapct')!=null&&!vAhoRender.i){$('vaPct').value=store.get('vapct')}vAhoRender.i=1;
+  const km=+$('vaKm').value||0,cons=parseFloat(String($('vaCons').value).replace(',','.'))||16,home=parseFloat(String($('vaHome').value).replace(',','.'))||null,pct=+$('vaPct').value;
+  $('vaPctT').textContent=`${pct} % en casa, ${100-pct} % en la calle`;const kwh=km*cons/100;
+  let pts=[];if(cPos){pts=(await evArea(cPos.lat,cPos.lon,10)).filter(s=>hav(cPos.lat,cPos.lon,s.lat,s.lon)<=10)}
+  const E=Math.max(10,Math.min(40,c?c.bat*.6:30)),ac=[],dc=[];
+  for(const s of pts){const x=evCalc(s,c,E);if(!x.ok||!x.pr)continue;(x.cls==='dc'?dc:ac).push(x.pk)}
+  const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,acA=mean(ac),dcA=mean(dc),acMin=ac.length?Math.min(...ac):null;
+  const fav=vfavs.map(f=>{const s=evFind(f.id);const x=s&&evCalc(s,c,E);return x&&x.pr?{n:s.brand,pk:x.pk}:null}).filter(Boolean).sort((a,b)=>a.pk-b.pk)[0];
+  $('vaZone').textContent=cPos?`Precios de ${ac.length+dc.length} puntos a menos de 10 km de ${cPos.label||'tu ubicación'}, para tu ${c?c.name:'coche'}.`:'Activa tu ubicación en Cerca para usar los precios de tu zona.';
+  const ice=CFG.cars.find(x=>x.type!=='ev');const gv=G.data||(ice&&ent(ice.fuel||4).view)||null;const ga=gv&&gv.list&&gv.list.length?gv.list.reduce((a,x)=>a+x.p,0)/gv.list.length:null;
+  const street=acA||dcA;const mix=home&&street?kwh*(pct/100*home+(1-pct/100)*street):null;
+  const rows=[...(home?[['Todo en casa',kwh*home,'ok']]:[]),...(mix!=null&&pct>0&&pct<100?[[`Tu mezcla (${pct} % en casa)`,mix,'']]:[]),...(fav?[[`Tu favorito más barato (${fav.n})`,kwh*fav.pk,'']]:[]),...(acMin!=null?[['El punto más barato de la zona',kwh*acMin,'']]:[]),...(acA?[['Media de la calle, carga normal',kwh*acA,'']]:[]),...(dcA?[['Media de la calle, carga rápida',kwh*dcA,'']]:[]),...(ice&&ga?[[`Con ${ice.name} (${ice.cons.toLocaleString('es-ES')} L/100 km)`,km*ice.cons/100*ga,'hi']]:[])];
+  const mx=Math.max(...rows.map(r=>r[1]),1);
+  $('vaBars').innerHTML=rows.map(([n,v,k])=>`<div class="vrow${k==='ok'?' lo':''}"><div class="vl"><b>${esc(n)}</b><span>${v<0.005?'Gratis':eur2(v)+' al mes'}</span></div><div class="bar"><i style="width:${(4+96*v/mx).toFixed(1)}%"></i></div></div>`).join('')||'<p class="mut">Indica tu precio de la luz y tu ubicación para comparar.</p>';
+  const ref=street,best=home;
+  if(best&&ref){const sv=(ref-best)*kwh*(pct/100);$('vaSaveK').textContent=`Ahorro al año cargando el ${pct} % en casa`;$('vaYear').textContent=eur2(sv*12);$('vaMonth').textContent=`${eur2(sv)} al mes frente a cargar siempre fuera (${ekwh(ref)}/kWh de media en la calle).`;
+    $('vaNote').textContent=best<ref?`Te conviene cargar en casa: cada kWh te cuesta ${ekwh(best)} frente a ${ekwh(ref)} de media fuera. Si tienes tarifa con horas valle, usa ese precio.`:`Con tu precio de la luz no compensa cargar en casa frente a la media de la calle.`}
+  else{$('vaYear').textContent='–';$('vaMonth').textContent=home?'':'Escribe el precio de tu luz para ver cuánto ahorras.';$('vaNote').textContent=''}
+}
+['vaKm','vaCons','vaHome','vaPct'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='vaHome'){const v=parseFloat(String($('vaHome').value).replace(',','.'));setCfg('homeKwh',v>0&&v<1?v:null)}if(id==='vaKm')setCfg('km',+$('vaKm').value||CFG.km);if(id==='vaPct')store.set('vapct',+$('vaPct').value);deb('vaho',vAhoRender,200)}));
 
 /* ================= novedad para quien ya usaba la app ================= */
 function evIntro(){

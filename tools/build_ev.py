@@ -401,6 +401,24 @@ def main():
             json.dump(lst, f, ensure_ascii=False, separators=(",", ":"))
         meta_t[k] = len(lst)
     priced = sum(1 for l in tiles.values() for s in l if s.get("pr"))
+    # historial diario de precios medios (para «Evolución» en el modo recarga)
+    try: hist = json.load(open(os.path.join(OUT, "hist.json"), encoding="utf-8"))
+    except Exception: hist = {"days": []}
+    if reve_ok:
+        acc = collections.defaultdict(lambda: [[], []])
+        for l in tiles.values():
+            for s in l:
+                pr = s.get("pr") or {}
+                for i, k in enumerate(("ac", "dc")):
+                    e = (pr.get(k) or {}).get("e")
+                    if e and 0.05 < e < 1.5:
+                        acc[s.get("p") or "?"][i].append(e); acc["ES"][i].append(e)
+        def stat(v): return [round(sum(v) / len(v), 4), round(min(v), 4), len(v)] if v else None
+        day = {"d": today, "pv": {p: [stat(v[0]), stat(v[1])] for p, v in acc.items() if p != "?"}}
+        hist["days"] = [d for d in hist["days"] if d["d"] != today] + [day]
+        hist["days"] = sorted(hist["days"], key=lambda d: d["d"])[-400:]
+        with open(os.path.join(OUT, "hist.json"), "w", encoding="utf-8") as f:
+            json.dump(hist, f, ensure_ascii=False, separators=(",", ":"))
     meta = {"v": 1, "generated": now, "nap": pub, "reve": now if reve_ok else oldmeta.get("reve"), "reveSrc": src if reve_ok else oldmeta.get("reveSrc"),
             "n": sum(meta_t.values()), "priced": priced, "tiles": meta_t, "ops": [o for o, _ in ops.most_common(120)]}
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8") as f:

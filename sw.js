@@ -1,6 +1,6 @@
 /* Service worker de TusRepostajes: abre la app al instante y sin conexión, y comprueba
    los avisos de precio de vez en cuando con la app cerrada (sincronización periódica). */
-const V='gasolineras-v3-6';
+const V='gasolineras-v3-7';
 const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/icon.svg',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'];
 const API='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;
   const u=new URL(req.url);
   if(u.origin===location.origin&&u.pathname.includes('/ev/t/'))return; /* teselas de puntos de carga: las guarda la app */
-  if(u.origin===location.origin&&(u.pathname.endsWith('events.json')||u.pathname.endsWith('/ev/meta.json'))){e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(V).then(c=>c.put(req,cp));return r}).catch(()=>caches.match(req)));return}
+  if(u.origin===location.origin&&(u.pathname.endsWith('events.json')||u.pathname.endsWith('/ev/meta.json')||u.pathname.endsWith('/ev/hist.json'))){e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(V).then(c=>c.put(req,cp));return r}).catch(()=>caches.match(req)));return}
   if(req.mode==='navigate'||(u.origin===location.origin&&/\/(index\.html)?$/.test(u.pathname))){
     e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(V).then(c=>c.put('index.html',cp));return r}).catch(()=>caches.match('index.html').then(r=>r||caches.match('./'))));
     return;
@@ -36,7 +36,9 @@ async function evCheck(){
   const tiles={},msgs=[],b=bg.base||{};
   for(const f of bg.favs){if(!(f.t in tiles)){try{tiles[f.t]=await (await fetch(new URL(`ev/t/${f.t}.json?g=${encodeURIComponent(m.generated)}`,base))).json()}catch(e){tiles[f.t]=[]}}
     const s=tiles[f.t].find(x=>x.i===f.i);if(!s||!s.pr)continue;const now={};for(const k of ['ac','dc'])if(s.pr[k]&&s.pr[k].e)now[k]=s.pr[k].e;
-    const old=b[f.id]||{};for(const k of Object.keys(now))if(old[k]&&old[k]-now[k]>=0.02)msgs.push(`${f.n}: ${now[k].toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})} €/kWh (antes ${old[k].toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})})`);
+    const old=b[f.id]||{};const lk=Object.keys(now).sort((x,y)=>now[x]-now[y])[0];const fm=v=>v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+    if(f.al&&lk&&now[lk]<=f.al&&!(old[lk]&&old[lk]<=f.al))msgs.push(`${f.n}: ${fm(now[lk])} €/kWh, por debajo de tu aviso (${fm(f.al)})`);
+    else for(const k of Object.keys(now))if(old[k]&&old[k]-now[k]>=0.02)msgs.push(`${f.n}: ${now[k].toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})} €/kWh (antes ${old[k].toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})})`);
     b[f.id]=now}
   await put('vbg',Object.assign(bg,{base:b,gen:m.generated}));
   if(msgs.length)await self.registration.showNotification('TusRepostajes: baja la recarga',{body:msgs.join('\n'),icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'recarga',data:{url:'./#vfav'}});

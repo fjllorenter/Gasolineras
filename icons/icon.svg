@@ -16,4 +16,4 @@
 <path d="M75 14 c-30 0 -50 21 -50 48 c0 35 50 72 50 72 s50 -37 50 -72 c0 -27 -20 -48 -50 -48z" fill="#ffffff"/>
 <g clip-path="url(#L)" style="color:#ff4a1c"><use href="#pump"/></g>
 <g clip-path="url(#R)" style="color:#16a34a"><use href="#pump"/></g>
-<g clip-path="url(#P)"><path d="M100 10 L50 140" stroke="#9a9a9a" stroke-width="6" stroke-linecap="round"/></g></g></svg>
+<g clip-path="url(#P)"><path d="M100 10 L50 140" stroke="#111111" stroke-width="6" stroke-linecap="round"/></g></g></svg>
