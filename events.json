@@ -1,33 +1,62 @@
 {
-  "updated": "2026-12-17",
-  "note": "Eventos objetivos que pueden afectar al precio de los carburantes en España. Revisados con fuentes públicas; las cifras son estimaciones de los propios medios, no previsiones de la app.",
+  "updated": "2026-12-20",
+  "note": "Eventos objetivos que pueden afectar al precio de los carburantes y de la electricidad/recarga en España. Revisados con fuentes públicas; las cifras son estimaciones de los propios medios o cotizaciones de mercado, no previsiones de la app.",
   "events": [
+    {
+      "id": "consejo-ministros-prorroga-2026-12-21",
+      "date": "2026-12-21",
+      "title": "El Consejo de Ministros puede aprobar la prórroga de la rebaja",
+      "detail": "El Gobierno en funciones estudia aprobar el lunes 21 de diciembre, por real decreto-ley, una prórroga de la rebaja de los carburantes solo para enero de 2027. A 20 de diciembre la decisión no es oficial y no se han concretado los céntimos.",
+      "dir": "unknown",
+      "impact": "decide la subida de enero",
+      "fuels": "all",
+      "status": "pendiente",
+      "sources": [
+        {"name": "El Debate / Europa Press (17/12/2026)", "url": "https://www.eldebate.com/economia/20261217/gobierno-funciones-estudia-aprobar-lunes-prorroga-rebajas-carburante-mes_492972.html"},
+        {"name": "El Español (19/12/2026)", "url": "https://www.elespanol.com/sociedad/20261219/fin-descuento-gasolina-encarecera-repostar-enero-salvo-decreto-ultima-hora/1003744497150_0.html"}
+      ]
+    },
     {
       "id": "fin-rebaja-ieh-2026",
       "date": "2027-01-01",
       "title": "Fin de la rebaja de 20 céntimos del Impuesto sobre Hidrocarburos",
-      "detail": "La rebaja equivalente a 20 céntimos por litro caduca el 31 de diciembre. A 17 de diciembre no hay prórroga aprobada; el Gobierno en funciones prepara un texto y su alcance forma parte del traspaso de poderes. Si no se prorroga y se traslada entera al surtidor, gasolina y diésel subirían unos 20-24 céntimos por litro con IVA.",
+      "detail": "La rebaja equivalente a 20 céntimos por litro caduca el 31 de diciembre. Si no se aprueba la prórroga de enero y las gasolineras trasladan todo el efecto, gasolina y diésel subirían unos 24 céntimos por litro con IVA (unos 12 euros más por depósito de 50 litros). Si se prorroga solo un mes, la subida se aplazaría a febrero.",
       "dir": "up",
-      "impact": "+20 a +24 cts/L",
+      "impact": "≈ +24 cts/L con IVA",
       "fuels": "all",
       "status": "pendiente",
-      "advice": "Si vas a repostar en los próximos días, mejor antes del 1 de enero.",
+      "advice": "Si no se confirma la prórroga, conviene llenar el depósito antes del 1 de enero.",
       "sources": [
-        {"name": "Motor16 (17/12/2026)", "url": "https://www.motor16.com/movilidad-urbana/fin-rebaja-20-centimos-gasolina"},
-        {"name": "Vozpópuli (17/12/2026)", "url": "https://www.vozpopuli.com/economia/la-prorroga-de-las-rebajas-a-los-carburantes-se-cuela-en-el-traspaso-de-poderes-entre-el-gobierno-y-el-pp.html"}
+        {"name": "El Español (19/12/2026)", "url": "https://www.elespanol.com/sociedad/20261219/fin-descuento-gasolina-encarecera-repostar-enero-salvo-decreto-ultima-hora/1003744497150_0.html"},
+        {"name": "Roams (16/12/2026)", "url": "https://roams.es/actualidad/energia/gobierno-prorrogar-enero-rebaja-gasolina-diesel-sin-concretar-centimos/"}
+      ]
+    },
+    {
+      "id": "fin-ayudas-gasoleo-profesional-2026",
+      "date": "2027-01-01",
+      "title": "Fin de las ayudas al gasóleo de transportistas y agricultores",
+      "detail": "Las ayudas al gasóleo profesional (transportistas, agricultores y pescadores) también vencen el 31 de diciembre. El Gobierno contempla mantenerlas en enero dentro del mismo decreto de prórroga, aún sin aprobar.",
+      "dir": "up",
+      "impact": "hasta 19-20 cts/L para profesionales",
+      "fuels": "diesel",
+      "status": "pendiente",
+      "sources": [
+        {"name": "Artículo 14 (15/12/2026)", "url": "https://www.articulo14.es/economia/el-gobierno-prorrogara-durante-enero-la-rebaja-de-los-carburantes-y-las-ayudas-a-transportistas-y-agricultores-20261215.html"},
+        {"name": "Roams (16/12/2026)", "url": "https://roams.es/actualidad/energia/gobierno-prorrogar-enero-rebaja-gasolina-diesel-sin-concretar-centimos/"}
       ]
     },
     {
       "id": "cortes-2026",
       "date": "2026-12-23",
       "title": "Constitución de las nuevas Cortes",
-      "detail": "Clave para saber si habrá prórroga de la rebaja de los carburantes antes del 31 de diciembre.",
+      "detail": "El nuevo Congreso, que se constituye el 23 de diciembre, tendrá que convalidar en 30 días el decreto de prórroga si se aprueba. La investidura aún no tiene fecha.",
       "dir": "unknown",
-      "impact": "decide la prórroga",
+      "impact": "convalida o no la prórroga",
       "fuels": "all",
       "status": "confirmado",
       "sources": [
-        {"name": "Actualidad Motor (15/12/2026)", "url": "https://www.actualidadmotor.com/los-conductores-encaran-el-fin-de-la-rebaja-de-20-centimos-el-litro-podria-subir-desde-el-1-de-enero/"}
+        {"name": "El Debate / Europa Press (17/12/2026)", "url": "https://www.eldebate.com/economia/20261217/gobierno-funciones-estudia-aprobar-lunes-prorroga-rebajas-carburante-mes_492972.html"},
+        {"name": "Roams (16/12/2026)", "url": "https://roams.es/actualidad/energia/gobierno-prorrogar-enero-rebaja-gasolina-diesel-sin-concretar-centimos/"}
       ]
     },
     {
@@ -45,16 +74,31 @@
       ]
     },
     {
+      "id": "ormuz-minas-2026-12",
+      "date": null,
+      "title": "Incidentes con minas en el estrecho de Ormuz",
+      "detail": "Irán ha anunciado en diciembre varios petroleros dañados por minas en Ormuz, algo que Estados Unidos niega en parte. El Brent subió por encima de 96 dólares a comienzos de mes y cayó a unos 85 dólares el 11 de diciembre; cada nuevo incidente puede volver a encarecer el crudo.",
+      "dir": "up",
+      "impact": "Brent entre 84 y 96 $ en diciembre",
+      "fuels": "all",
+      "status": "confirmado",
+      "sources": [
+        {"name": "Comercio TV / Reuters (13/12/2026)", "url": "https://www.comercio.tv/p/iran-cinco-petroleros-minas-ormuz-petroleo"},
+        {"name": "Portafolio / EFE (15/12/2026)", "url": "https://www.portafolio.co/internacional/petroleo-baja-un-1-13-ubicandose-en-us-76-01-por-barril-asi-se-mueve-el-mercado-este-15-de-diciembre-508344"}
+      ]
+    },
+    {
       "id": "opep-junio-2027",
       "date": "2027-06-06",
       "title": "OPEP+ decide las cuotas de producción de 2027",
-      "detail": "El 29 de noviembre la OPEP+ mantuvo sin cambios su oferta para los primeros meses de 2027 y aplazó el reparto de cuotas a la reunión del 6 de junio (o antes si el mercado lo permite). Un aumento de producción tendería a bajar el crudo; un recorte, a subirlo.",
+      "detail": "La OPEP+ mantiene sin cambios su producción durante el primer trimestre de 2027 y aplazó el nuevo reparto de cuotas a la reunión del 6 de junio (o antes si el mercado lo permite). Un aumento de producción tendería a bajar el crudo; un recorte, a subirlo.",
       "dir": "unknown",
       "impact": "depende de la decisión",
       "fuels": "all",
       "status": "confirmado",
       "sources": [
-        {"name": "EFE vía Yahoo (29/11/2026)", "url": "https://es-us.noticias.yahoo.com/opep-mantendr%C3%A1-cambios-oferta-petrolera-171340112.html"}
+        {"name": "EFE vía Yahoo (29/11/2026)", "url": "https://es-us.noticias.yahoo.com/opep-mantendr%C3%A1-cambios-oferta-petrolera-171340112.html"},
+        {"name": "Commodity Board (30/11/2026)", "url": "https://commodity-board.com/opep-congela-la-produccion-del-primer-trimestre-de-2027-mientras-la-guerra-de-iran-mantiene-al-petroleo-en-vilo"}
       ]
     },
     {
@@ -83,6 +127,91 @@
       "sources": [
         {"name": "Flexicar (24/11/2026)", "url": "https://motor.flexicar.es/actualidad/iva-gasolina"},
         {"name": "Autónomos en Ruta", "url": "https://www.autonomosenruta.com/transporte-mercancias/combustibles/gasoleo-impuesto-especial-hidrocarburos"}
+      ]
+    },
+    {
+      "id": "peajes-luz-2027",
+      "date": "2027-01-01",
+      "title": "Bajan los peajes eléctricos de 2027 (propuesta CNMC)",
+      "detail": "La CNMC propone reducir los peajes de la luz un 3,7% de media en 2027 y un 2,7% en la tarifa doméstica 2.0TD. La resolución definitiva se publicará en el BOE antes de fin de año y se aplicaría desde el 1 de enero.",
+      "dir": "down",
+      "impact": "-2,7% peajes hogares",
+      "fuels": "ev",
+      "status": "pendiente",
+      "sources": [
+        {"name": "Roams (03/12/2026)", "url": "https://roams.es/actualidad/energia/cnmc-propone-bajar-3-7-peajes-luz-2027-2-7-hogares/"},
+        {"name": "Merca2 (05/12/2026)", "url": "https://www.merca2.es/2026/12/05/bajada-cargos-luz-peajes-2027-2566829/"}
+      ]
+    },
+    {
+      "id": "cargos-luz-2027",
+      "date": "2027-01-01",
+      "title": "Rebaja de los cargos de la luz en 2027 (propuesta del Ministerio)",
+      "detail": "El Ministerio para la Transición Ecológica propone bajar los cargos del sistema eléctrico un 5,6% en 2027. Junto con los peajes, el ahorro para un hogar medio sería de pocos euros al mes; está pendiente de aprobación.",
+      "dir": "down",
+      "impact": "-5,6% cargos",
+      "fuels": "ev",
+      "status": "pendiente",
+      "sources": [
+        {"name": "Merca2 (05/12/2026)", "url": "https://www.merca2.es/2026/12/05/bajada-cargos-luz-peajes-2027-2566829/"},
+        {"name": "Soliclima (11/12/2026)", "url": "https://news.soliclima.com/noticias/ahorro-energetico/lo-que-cambia-en-tus-facturas-el-1-de-enero-bono-social-peajes-de-la-luz-gas-butano-y-deducciones"}
+      ]
+    },
+    {
+      "id": "luz-invierno-2027-futuros",
+      "date": "2027-01-01",
+      "end": "2027-03-31",
+      "title": "Mercado mayorista caro en el primer trimestre de 2027",
+      "detail": "Noviembre cerró con 167,89 €/MWh de media, el mes más caro desde 2022. Los futuros de OMIP (cierre del 1 de diciembre) sitúan el primer trimestre de 2027 en unos 161 €/MWh y el segundo en unos 89 €/MWh, lo que afecta a la tarifa PVPC y a la recarga en casa.",
+      "dir": "up",
+      "impact": "≈ 161 €/MWh 1T vs 89 €/MWh 2T",
+      "fuels": "ev",
+      "status": "posible",
+      "advice": "Con PVPC o tarifa indexada, programa la carga en horas valle (de madrugada).",
+      "sources": [
+        {"name": "Powercloud / OMIP (02/12/2026)", "url": "https://www.powercloud.es/presupuesto-energetico-2027-precios-luz-gas-futuros-partidas-factura-sin-cifra/"}
+      ]
+    },
+    {
+      "id": "ivpee-2027",
+      "date": "2027-01-01",
+      "title": "El impuesto a la generación eléctrica baja al 3,5%",
+      "detail": "El Impuesto sobre el Valor de la Producción de Energía Eléctrica pasa del 7% al 3,5% durante 2027 y se suprimirá en 2028. El IVA de la luz sigue en el 21% y el Impuesto Especial sobre la Electricidad en el 5,11%.",
+      "dir": "down",
+      "impact": "-3,5 puntos en el impuesto a la generación",
+      "fuels": "ev",
+      "status": "confirmado",
+      "sources": [
+        {"name": "El Independiente (09/12/2026)", "url": "https://www.elindependiente.com/economia/2026/12/09/precio-luz-hoy-9-diciembre-2026/"},
+        {"name": "Powercloud (02/12/2026)", "url": "https://www.powercloud.es/presupuesto-energetico-2027-precios-luz-gas-futuros-partidas-factura-sin-cifra/"}
+      ]
+    },
+    {
+      "id": "bono-social-2027",
+      "date": "2027-01-01",
+      "title": "El descuento del bono social eléctrico vuelve al 35%",
+      "detail": "Si no se prorroga, el descuento reforzado del bono social baja del 42,5% al 35% (y del 57,5% al 50% para consumidores vulnerables severos). La prórroga podría incluirse en el decreto del 21 de diciembre.",
+      "dir": "up",
+      "impact": "≈ +32 a +95 €/año por hogar con bono",
+      "fuels": "ev",
+      "status": "pendiente",
+      "sources": [
+        {"name": "Soliclima (11/12/2026)", "url": "https://news.soliclima.com/noticias/ahorro-energetico/lo-que-cambia-en-tus-facturas-el-1-de-enero-bono-social-peajes-de-la-luz-gas-butano-y-deducciones"},
+        {"name": "El Independiente (09/12/2026)", "url": "https://www.elindependiente.com/economia/2026/12/09/precio-luz-hoy-9-diciembre-2026/"}
+      ]
+    },
+    {
+      "id": "fin-ayudas-ve-2026",
+      "date": "2026-12-31",
+      "title": "Cierran las ayudas Auto+ 2026 y la deducción por el cargador",
+      "detail": "La convocatoria 2026 del Programa Auto+ (hasta 4.500 euros por coche eléctrico) admite solicitudes hasta el 31 de diciembre a las 14:00 o hasta agotar fondos, y la convocatoria de 2027 no está publicada. La deducción del 15% en el IRPF por comprar un eléctrico o instalar un punto de recarga vence el mismo día sin prórroga aprobada.",
+      "dir": "up",
+      "impact": "hasta 4.500 € de ayuda; 15% IRPF",
+      "fuels": "ev",
+      "status": "confirmado",
+      "advice": "Si vas a comprar un eléctrico o instalar un cargador, revisa si puedes hacerlo antes del 31 de diciembre.",
+      "sources": [
+        {"name": "AhorroVE (22/10/2026)", "url": "https://www.ahorrove.es/articulo/ayudas-coche-electrico-2027-que-se-sabe/"}
       ]
     }
   ]
