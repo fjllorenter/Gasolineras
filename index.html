@@ -428,7 +428,8 @@ table{width:100%;border-collapse:collapse}
 .msw{display:inline-flex;background:rgba(0,0,0,.2);border-radius:12px;padding:3px;gap:2px}
 .msw button{border:0;background:none;color:#fff;min-height:40px;padding:0 10px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;gap:5px;align-items:center;opacity:.85}
 .msw button[aria-pressed=true]{background:#fff;color:#111;opacity:1}
-.msw svg{width:22px;height:22px}
+.msw{flex:none}.msw button{flex:none;min-width:46px;justify-content:center}
+.msw svg{width:22px;height:22px;flex:none}
 @media(max-width:420px){.msw button span{display:none}.msw button{padding:0 12px}}
 .vbar{display:flex;gap:8px;align-items:center;padding:8px 0 8px;overflow-x:auto;scrollbar-width:none}
 .vbar::-webkit-scrollbar{display:none}
@@ -835,7 +836,7 @@ table{width:100%;border-collapse:collapse}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const APPV='3.4';
+const APPV='3.4.1';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 const OSRM='https://router.project-osrm.org';
