@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150"><rect width="150" height="150" rx="34" fill="#111111"/><g transform="translate(75,74) scale(1) translate(-75,-74)"><defs>
+<clipPath id="L"><polygon points="0,0 103.85,0 46.15,150 0,150"/></clipPath>
+<clipPath id="R"><polygon points="103.85,0 150,0 150,150 46.15,150"/></clipPath>
+<clipPath id="P"><path d="M75 14 c-30 0 -50 21 -50 48 c0 35 50 72 50 72 s50 -37 50 -72 c0 -27 -20 -48 -50 -48z"/></clipPath>
+<g id="pump">
+<rect x="55" y="40" width="40" height="56" rx="6" fill="currentColor"/>
+<rect x="61" y="47" width="28" height="13" rx="2" fill="#ffffff"/>
+<path d="M88 64 L80 77 h6 l-2 9 9 -13 h-6z" fill="#ffffff"/>
+<path d="M55 52 H48 a2 2 0 0 0 -2 2 V73" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+<rect x="42.5" y="71" width="7" height="11" rx="2" fill="currentColor"/>
+<path d="M95 55 H101 a2 2 0 0 1 2 2 V77" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+<rect x="98" y="76" width="10" height="9" rx="2" fill="currentColor"/>
+<path d="M101 85 v4 M105 85 v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+<rect x="49" y="95" width="52" height="7" rx="3" fill="currentColor"/>
+</g></defs>
+<path d="M75 14 c-30 0 -50 21 -50 48 c0 35 50 72 50 72 s50 -37 50 -72 c0 -27 -20 -48 -50 -48z" fill="#ffffff"/>
+<g clip-path="url(#L)" style="color:#ff4a1c"><use href="#pump"/></g>
+<g clip-path="url(#R)" style="color:#16a34a"><use href="#pump"/></g>
+<g clip-path="url(#P)"><path d="M100 10 L50 140" stroke="#9a9a9a" stroke-width="6" stroke-linecap="round"/></g></g></svg>

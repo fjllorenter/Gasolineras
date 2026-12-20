@@ -1,7 +1,7 @@
-/* Service worker de Gasolineras: abre la app al instante y sin conexión, y comprueba
+/* Service worker de TusRepostajes: abre la app al instante y sin conexión, y comprueba
    los avisos de precio de vez en cuando con la app cerrada (sincronización periódica). */
-const V='gasolineras-v3-5';
-const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
+const V='gasolineras-v3-6';
+const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/icon.svg',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'];
 const API='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
@@ -39,7 +39,7 @@ async function evCheck(){
     const old=b[f.id]||{};for(const k of Object.keys(now))if(old[k]&&old[k]-now[k]>=0.02)msgs.push(`${f.n}: ${now[k].toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})} €/kWh (antes ${old[k].toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})})`);
     b[f.id]=now}
   await put('vbg',Object.assign(bg,{base:b,gen:m.generated}));
-  if(msgs.length)await self.registration.showNotification('Recarga: baja el precio',{body:msgs.join('\n'),icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'recarga',data:{url:'./#vfav'}});
+  if(msgs.length)await self.registration.showNotification('TusRepostajes: baja la recarga',{body:msgs.join('\n'),icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'recarga',data:{url:'./#vfav'}});
 }
 async function check(){
   await evCheck().catch(()=>{});
@@ -67,7 +67,7 @@ async function check(){
   }
   for(const k of Object.keys(sent))if(sent[k]!==today&&Object.keys(sent).length>200)delete sent[k];
   await put('bgSent',sent);
-  if(msgs.length)await self.registration.showNotification('Gasolineras: bajada de precio',{body:msgs.join('\n'),icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'precio',data:{url:'./#favoritas'}});
+  if(msgs.length)await self.registration.showNotification('TusRepostajes: bajada de precio',{body:msgs.join('\n'),icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'precio',data:{url:'./#favoritas'}});
 }
 self.addEventListener('periodicsync',e=>{if(e.tag==='precios')e.waitUntil(check().catch(()=>{}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const url=(e.notification.data&&e.notification.data.url)||'./';

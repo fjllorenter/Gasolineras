@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gasolineras</title>
+<title>TusRepostajes</title>
 <meta name="description" content="Precios de las gasolineras y de los puntos de carga para coches eléctricos de España: mapa, cerca de mí, gasolinera óptima, planificador de recargas, favoritas y ajustes.">
 <meta name="theme-color" content="#ff4a1c">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gasolineras">
+<meta name="apple-mobile-web-app-title" content="TusRepostajes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -85,7 +85,7 @@ header{background:var(--acc);color:#fff;padding-top:env(safe-area-inset-top)}
 #scopeBar{background:var(--soft)}
 </style>
 <header><div class="wrap hd">
-  <div><h1 id="appT">Gasolineras</h1><p id="stamp">Cargando precios oficiales…</p></div>
+  <div><h1 id="appT">TusRepostajes</h1><p id="stamp">Cargando precios oficiales…</p></div>
   <div class="r">
     <div class="msw" role="group" aria-label="Modo"><button type="button" data-mode="gas" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M7 7h5"/></svg><span>Gasolina</span></button><button type="button" data-mode="ev" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13.5 2 4.5 13.5h6.6L10 22l9.5-11.5h-6.6z"/></svg><span>Recarga</span></button></div>
     <button class="ib" id="refresh" type="button" aria-label="Actualizar precios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
@@ -841,7 +841,7 @@ table{width:100%;border-collapse:collapse}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const APPV='3.5';
+const APPV='3.6';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 const OSRM='https://router.project-osrm.org';
@@ -1688,7 +1688,7 @@ function checkAlerts(){
   }
   syncBg();
 }
-function notify(t,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('Gasolineras: '+t,{body,icon:'icons/icon-192.png',tag:'precio'}):new Notification('Gasolineras: '+t,{body})):new Notification('Gasolineras: '+t,{body})}catch(e){}}
+function notify(t,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('TusRepostajes: '+t,{body,icon:'icons/icon-192.png',tag:'precio'}):new Notification('TusRepostajes: '+t,{body})):new Notification('TusRepostajes: '+t,{body})}catch(e){}}
 /* lo que necesita el service worker para avisar con la app cerrada */
 function syncBg(){idb.set('bg',{fuel:G.fuel,disc:CFG.disc,alerts:CFG.alerts&&CFG.notif,good:CFG.notif&&CFG.goodalert,home:CFG.home||null,favs:favs.filter(x=>x.alert!=null||x.drop).map(x=>({id:x.id,pid:x.pid,brand:x.brand,town:x.town,key:x.key||bkey(x.raw||x.brand||''),alert:x.alert??null,drop:x.drop||null}))})}
 $('alertsX').addEventListener('click',()=>{$('alerts').hidden=true;const v=G.data;if(!v)return;const k=favs.map(x=>({x,s:v.byId.get(x.id)})).filter(o=>o.s&&alertHit(o.x,o.s)).map(o=>o.x.id+'|'+G.fuel+'|'+eff(o.s).toFixed(3));store.set('alertsOff',[...new Set([...(store.get('alertsOff')||[]),...k])].slice(-100))});
@@ -2051,7 +2051,7 @@ function setAppMode(m,quiet){
   const c=car();if(c&&c.type==='phev'){c.lastMode=m;setCfg('cars',CFG.cars)}
   document.documentElement.classList.toggle('evm',ev);
   document.querySelector('meta[name=theme-color]').content=ev?'#0a8a43':'#ff4a1c';
-  $('appT').textContent=ev?'Recarga':'Gasolineras';
+  $('appT').textContent='TusRepostajes';
   document.querySelector('[data-tab=optima] span').textContent=ev?'Ruta':'Óptima';
   document.querySelector('[data-tab=favoritas] span').textContent=ev?'Favoritos':'Favoritas';
   document.querySelectorAll('[data-gasonly]').forEach(x=>x.hidden=ev);
