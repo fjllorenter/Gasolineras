@@ -379,6 +379,10 @@ def main():
             o = old.get(s["i"])
             if o and o.get("pr"):
                 s["pr"], s["pu"] = o["pr"], o.get("pu"); kept += 1
+    # la fecha de un precio solo cambia cuando cambia el precio (menos cambios en el repositorio)
+    for s in sites:
+        o = old.get(s["i"])
+        if o and o.get("pu") and s.get("pr") == o.get("pr"): s["pu"] = o["pu"]
     log("Precios: %d unidas, %d nuevas solo en REVE, %d conservadas" % (matched, added, kept))
     # 4. escribir teselas de 0,5°
     tiles = collections.defaultdict(list)

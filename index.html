@@ -69,7 +69,10 @@ header{background:var(--acc);color:#fff;padding-top:env(safe-area-inset-top)}
 .hd{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
 .hd h1{font-size:clamp(26px,4vw,38px)}
 .hd p{margin:2px 0 0;font-size:14px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hd>div:first-child{min-width:0}
+.hd>div:first-child{min-width:0;flex:1 1 auto}
+.hd h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .r{flex:none}
+@media(max-width:380px){.hd{gap:8px}.hd h1{font-size:22px}.hd .r{gap:6px}.msw button{min-width:40px;padding:0 8px}.hd .ib{width:42px;height:42px}}
 .hd .r{display:flex;gap:8px;align-items:center}
 #install{background:#fff;color:#111;border:0;font-weight:700;min-height:44px;border-radius:12px;padding:0 14px;cursor:pointer}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -84,7 +87,7 @@ header{background:var(--acc);color:#fff;padding-top:env(safe-area-inset-top)}
 <header><div class="wrap hd">
   <div><h1 id="appT">Gasolineras</h1><p id="stamp">Cargando precios oficiales…</p></div>
   <div class="r">
-    <div class="msw" role="group" aria-label="Modo"><button type="button" data-mode="gas" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M7 7h5"/></svg><span>Gasolina</span></button><button type="button" data-mode="ev" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Recarga</span></button></div>
+    <div class="msw" role="group" aria-label="Modo"><button type="button" data-mode="gas" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M7 7h5"/></svg><span>Gasolina</span></button><button type="button" data-mode="ev" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13.5 2 4.5 13.5h6.6L10 22l9.5-11.5h-6.6z"/></svg><span>Recarga</span></button></div>
     <button class="ib" id="refresh" type="button" aria-label="Actualizar precios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
   </div>
 </div></header>
@@ -242,9 +245,9 @@ main section{padding-block:18px 34px}
 .list{display:grid;gap:10px;margin-top:10px}
 .card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;cursor:pointer}
 .rowc{display:grid;grid-template-columns:minmax(0,1fr) auto 48px;gap:4px 12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
-.rowc .t{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowc .t{font-weight:700;font-size:17px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.25;overflow-wrap:anywhere}
 .rowc .t .badge{margin-left:4px}
-.rowc .s{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowc .s{font-size:14px;color:var(--mut);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.35}
 .rowc .p{font:800 26px/1 "Sofia Sans Condensed","Arial Narrow",sans-serif;text-align:right;white-space:nowrap}
 .rowc .p small{display:block;font:600 12px "Instrument Sans",sans-serif;color:var(--mut);margin-top:3px}
 .rowc .p.cheap{color:var(--acc)}
@@ -421,7 +424,7 @@ table{width:100%;border-collapse:collapse}
 </style>
 <style>
 /* ===== modo puntos de carga ===== */
-:root.evm{--acc:light-dark(#0a8a43,#2fcf72);--soft:light-dark(#e9f7ee,#0f2317)}
+:root.evm{--acc:light-dark(#0a8a43,#1f9d55);--soft:light-dark(#e9f7ee,#0f2317)}
 .evm .badge.closed,.evm .badge.soon{background:light-dark(#fdecea,#3a1512);color:light-dark(#b3261e,#ff8a7a)}
 .fnote{font-size:14px;margin:0 0 6px;padding:8px 10px;border-radius:10px;background:var(--soft)}
 .fnote button{border:0;background:none;color:var(--acc);font-weight:700;cursor:pointer;padding:0 4px;min-height:32px;font-size:14px}
@@ -589,7 +592,9 @@ table{width:100%;border-collapse:collapse}
 .ev .d{font-size:13px;color:var(--mut);white-space:nowrap}
 .ev .im{font-weight:700}.ev.up .im{color:var(--acc)}.ev.down .im{color:var(--ok)}
 .ev p{margin:0;font-size:14px;color:var(--mut)}
-.ev .src{font-size:13px}.ev .src a{color:inherit}
+.ev .src{font-size:13px}.ev .src a{color:inherit;display:inline-block;padding:10px 2px;margin:-6px 0}
+#rCarInfo a,.set small a,details small a{display:inline-block;padding:10px 0;margin:-8px 0}
+@media(max-width:400px){#tab-ajustes .disc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#tab-ajustes .disc select:first-child{grid-column:1/-1}}
 .ev .st{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--card)}
 .vwarn{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:600}
 </style>
@@ -836,7 +841,7 @@ table{width:100%;border-collapse:collapse}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const APPV='3.4.1';
+const APPV='3.5';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 const OSRM='https://router.project-osrm.org';
@@ -1331,7 +1336,7 @@ $('cGo').addEventListener('click',cFind);
 $('cQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cFind()}});
 $('cList').addEventListener('click',e=>{if(e.target.closest('a,button'))return;const c=e.target.closest('[data-sid]');if(c)openStation(G.data.byId.get(c.dataset.sid))});
 let geoGranted=false;
-try{navigator.permissions&&navigator.permissions.query({name:'geolocation'}).then(r=>{geoGranted=r.state==='granted'}).catch(()=>{})}catch(e){}
+try{navigator.permissions&&navigator.permissions.query({name:'geolocation'}).then(r=>{geoGranted=r.state==='granted';if(geoGranted&&!cPos)setTimeout(()=>{if(G.tab==='vcerca'&&typeof VRENDER!=='undefined')VRENDER.vcerca();else if(G.tab==='cerca'&&G.data)renderTab()},0)}).catch(()=>{})}catch(e){}
 const GOI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>';
 function navUrl(s){const nav=CFG.nav in NAVS?CFG.nav:'google';return NAVS[nav][1](s)}
 function deltaHtml(s){const o=seenPrev.get(s.id);if(o==null)return '';const d=s.p-o;if(Math.abs(d)<0.0005)return '';return d>0?`<span class="up">▲ ${(d*100).toLocaleString('es-ES',{maximumFractionDigits:1})} cts</span>`:`<span class="down">▼ ${(-d*100).toLocaleString('es-ES',{maximumFractionDigits:1})} cts</span>`}
@@ -1966,6 +1971,7 @@ const EVPRE=[
 ];
 const CONNS=[['CCS','CCS (Combo)'],['T2','Tipo 2'],['CHAdeMO','CHAdeMO'],['Tesla','Tesla'],['T1','Tipo 1'],['Schuko','Enchufe doméstico']];
 const CTN=Object.fromEntries(CONNS);
+const CSH={CCS:'CCS',T2:'Tipo 2',CHAdeMO:'CHAdeMO',Tesla:'Tesla',T1:'Tipo 1',Schuko:'Schuko',Otro:'Otro'};
 const DCC=new Set(['CCS','CHAdeMO','Tesla']);
 const TYPEN={ice:'Combustión',ev:'Eléctrico',phev:'Híbrido enchufable'};
 const TYPEI={ice:'⛽',ev:'⚡',phev:'🔌'};
@@ -2096,7 +2102,7 @@ function keysBox(s,w,n,e){const out=[];for(let i=Math.floor(s*2);i<=Math.floor(n
 async function evArea(lat,lon,km){const dl=km/111,dn=km/(111*Math.cos(lat*Math.PI/180));return evKeys(keysBox(lat-dl,lon-dn,lat+dl,lon+dn))}
 async function evKeys(keys){await evMeta();const ls=await Promise.all(keys.map(evTile));return ls.flat()}
 function evFind(id){for(const l of EV.tiles.values())for(const s of l)if(s.id===id)return s;return vfavs.find(x=>x.id===id)||null}
-function evStamp(){if(!G.ev)return;const m=EV.meta;$('stamp').textContent=!m?(EV.err?'Sin datos de puntos de carga todavía':'Cargando puntos de carga…'):`${m.n.toLocaleString('es-ES')} puntos · precios ${m.reve?ago(new Date(m.reve).getTime()):'no disponibles'}${EV.err?' · sin conexión':''}`}
+function evStamp(){if(!G.ev)return;const m=EV.meta;$('stamp').textContent=!m?(EV.err?'Sin datos de puntos de carga todavía':'Cargando puntos de carga…'):`${m.n.toLocaleString('es-ES')} puntos · precios ${RV.ok&&Date.now()-RV.ok<15*60000?'en directo':m.reve?ago(new Date(m.reve).getTime()):'no disponibles'}${EV.err?' · sin conexión':''}`}
 
 /* coste de cargar en un punto con tu coche */
 const VF={compat:store.get('vcompat')??true,pow:+(store.get('vpow')||0),ops:new Set(store.get('vops')||[]),open:false,priced:false};
@@ -2128,8 +2134,8 @@ function vPass(s,x){
 function filtNote(){const c=evCar(),f=[];if(c&&!VF.compat)f.push('todos los conectores');if(VF.pow)f.push(VF.pow+' kW o más');if(VF.ops.size)f.push(VF.ops.size===1?'1 operador':VF.ops.size+' operadores');if(VF.priced)f.push('solo con precio');if(VF.open)f.push('solo abiertos');return f.length?`<div class="fnote">Filtros: ${esc(f.join(' · '))} <button type="button" data-qa="vreset">Quitar</button></div>`:''}
 function priceOld(s){if(!s.pu)return '';const d=Math.round((Date.now()-new Date(s.pu).getTime())/86400000);return d>=3?` · precio de hace ${d} días`:''}
 function vRow(s,x,{sub='',cheap=false}={}){
-  const conns=Object.entries(s.c).map(([k,v])=>`${CTN[k]||k}×${v[0]}`).join(' · ');
-  return `<div class="rowc" data-vid="${esc(s.id)}"><div><div class="t">${esc(s.brand)}</div><div class="s">${kwBadge(x.pmax||x.kw)} ${s.hor&&state(s.hor).open===false?openBadge(s.hor)+' ':''}${sub}${sub?' · ':''}${esc(conns)}</div></div>
+  const conns=Object.entries(s.c).map(([k,v])=>`${CSH[k]||k}×${v[0]}`).join(' · ');
+  return `<div class="rowc" data-vid="${esc(s.id)}"><div><div class="t">${esc(s.brand)}</div><div class="s">${kwBadge(x.pmax||x.kw)} ${liveBadge(liveCount(s,evCar()))}${s.hor&&state(s.hor).open===false?openBadge(s.hor)+' ':''}${sub}${sub?' · ':''}${esc(conns)}</div></div>
   <div class="p${cheap?' cheap':''}">${x.pr?(x.free?'Gratis':ekwh(x.pk).replace(' €','')+'<small style="display:inline;font-size:13px;margin:0"> €/kWh</small>'):'<span class="nopr">Sin precio</span>'}<small>${x.sub?'tu tarifa · ':''}${x.pr&&!x.free?'≈ '+eur2(x.cost)+' · ':''}${fmin(x.min)}</small></div>
   <a class="go" href="${navUrl(s)}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${esc(s.brand)}">${GOI}</a></div>`;
 }
@@ -2140,7 +2146,7 @@ function openCharger(s){
   const tar=tf('ac','Carga normal (AC)')+tf('dc','Carga rápida (DC)');
   openSheet(s.brand,`<div class="pp"><div><b>${esc(s.name)}</b></div><div class="m">${esc(s.dir)}${s.town?' · '+esc(s.town):''}${s.p?' · '+esc(title(s.p)):''}</div>
     ${x.ok&&x.pr?`<div class="est">${c?`Con tu <b>${esc(c.name)}</b>: `:''}cargar <b>${x.E} kWh</b> (de 20 % a 80 %) cuesta unos <b>${x.free?'0 €':eur2(x.cost)}</b> en <b>${fmin(x.min)}</b> a ${Math.round(x.kw)} kW${x.sub?` con tu tarifa${x.pub!=null?` (sin ella, ${eur2(x.pub*x.E)})`:''}`:''}${x.pr.t&&!x.sub?'. Cobra por minuto: cuanto más lento cargue tu coche, más pagas':''}.${CFG.homeKwh?` En casa te costaría unos ${eur2(CFG.homeKwh*x.E)}.`:''}</div>`:x.ok?`<div class="est">El operador no publica el precio en el mapa oficial. Cargar ${x.E} kWh a ${Math.round(x.kw)} kW tardaría unos ${fmin(x.min)}.</div>`:`<div class="est">⚠ Ninguno de sus conectores vale para tu ${esc(c?c.name:'coche')}.</div>`}
-    ${tar?`<div class="tarif">${tar}</div><p class="m" style="font-size:13px">Precio sin suscripción declarado por el operador${s.pu?' el '+new Date(s.pu).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):''}. Con su app o tarjeta puede ser distinto.</p>`:''}
+    ${tar?`<div class="tarif">${tar}</div><p class="m" style="font-size:13px">Precio sin suscripción declarado por el operador en el mapa REVE${s.stT&&Date.now()-s.stT<15*60000?', consultado ahora':s.pu?', sin cambios desde el '+new Date(s.pu).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):''}. Con su app o tarjeta puede ser distinto.</p>`:''}
     <div id="vLive" class="m" hidden></div>
     <div class="conns">${conns}</div>
     <div class="m">${s.hor?openBadge(s.hor)+' '+esc(s.hor):'Horario no indicado'}</div>
@@ -2204,6 +2210,7 @@ VRENDER.vcerca=async function(){
   const c=evCar();const L0=[];
   for(const s of all){const d=hav(cPos.lat,cPos.lon,s.lat,s.lon);if(d>vRad)continue;const x=evCalc(s,c);if(!vPass(s,x))continue;L0.push({s,d,x})}
   const pk=o=>o.x.pr?o.x.pk:9;
+  if(!VRENDER._live){const r=Math.min(vRad,6),dl=r/111,dn=r/(111*Math.cos(cPos.lat*Math.PI/180));VRENDER._live=1;rvArea(cPos.lat-dl,cPos.lon-dn,cPos.lat+dl,cPos.lon+dn).then(n=>{VRENDER._live=0;if(n&&G.tab==='vcerca'&&run===vRun)VRENDER.vcerca()}).catch(()=>{VRENDER._live=0})}
   L0.sort(vSort==='price'?(a,b)=>pk(a)-pk(b)||a.d-b.d:vSort==='fast'?(a,b)=>b.x.kw-a.x.kw||pk(a)-pk(b):(a,b)=>a.d-b.d);
   const show=L0.slice(0,40);
   if(!show.length){const tot=all.filter(s=>hav(cPos.lat,cPos.lon,s.lat,s.lon)<=vRad).length;
@@ -2241,6 +2248,7 @@ async function drawVMap(){
   const keys=keysBox(b.getSouth(),b.getWest(),b.getNorth(),b.getEast()).filter(k=>m.tiles[k]);
   if(keys.length>16){$('vN').textContent='Zona muy grande: acércate un poco más.';return}
   const all=await evKeys(keys);if(seq!==vSeq)return;
+  if(z>=13)rvArea(b.getSouth(),b.getWest(),b.getNorth(),b.getEast()).then(n=>{if(n&&seq===vSeq)drawVMap()});
   const c=evCar(),vis=[];
   for(const s of all){if(!b.contains([s.lat,s.lon]))continue;const x=evCalc(s,c);if(!vPass(s,x))continue;vis.push({s,x})}
   const ps=vis.filter(o=>o.x.pr).map(o=>o.x.pk).sort((a,b)=>a-b);const lo=qtl(ps,.05),hi=qtl(ps,.95),sp=Math.max(hi-lo,.01);
@@ -2356,17 +2364,50 @@ VRENDER.vfav=async function(){
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qa=gotabv]');if(b)showTab(b.dataset.v)});
 
-/* ================= estado en directo (REVE) ================= */
+/* ================= precios y estado en directo desde REVE (datos públicos, sin clave) ================= */
+const RV={blocked:false,done:new Map(),ok:0};
+const OCPI={IEC_62196_T2_COMBO:'CCS',IEC_62196_T1_COMBO:'CCS',IEC_62196_T2:'T2',IEC_62196_T1:'T1',CHADEMO:'CHAdeMO',DOMESTIC_F:'Schuko',DOMESTIC_E:'Schuko',TESLA_S:'Tesla',TESLA_R:'Tesla'};
+function rvComps(t){const els=(t&&t.elements)||[];if(!els.length)return null;const val=pc=>{const p=+pc.price||0;return pc.vat!=null&&pc.vat!==''?p*(1+pc.vat/100):p};
+  const base=els.find(e=>!e.restrictions)||els[0];const r={e:0,t:0,f:0,pk:0};
+  for(const pc of base.price_components||[]){if(pc.type==='ENERGY')r.e=val(pc);else if(pc.type==='TIME')r.t=val(pc)/60;else if(pc.type==='FLAT')r.f=val(pc);else if(pc.type==='PARKING_TIME')r.pk=val(pc)/60}
+  const en=new Set();for(const e of els)for(const pc of e.price_components||[])if(pc.type==='ENERGY')en.add(val(pc).toFixed(3));r.v=en.size>1||els.some(e=>e.restrictions)?1:0;
+  if(!(r.e>=0&&r.e<=2.5&&r.t<=3&&r.f<=30))return null;if(!r.e&&!r.t&&!r.f)r.free=1;for(const k of ['e','t','f','pk'])r[k]=+r[k].toFixed(4);return r}
+const rvRef=(c,kw,dc)=>{const kwh=dc?30:20;const m=kwh/Math.max(3.7,Math.min(kw||(dc?50:11),dc?150:22)*(dc?.8:1))*60;return c.f+c.e*kwh+c.t*m};
+function rvApply(l){
+  const best={},st=[];
+  for(const e of l.evses||[]){const ks=[];for(const c of e.connectors||[]){const ct=OCPI[c.standard]||'Otro';ks.push(ct);const kw=(c.max_electric_power||0)/1000,cls=DCC.has(ct)?'dc':'ac';
+      for(const t of c.tariffs||[]){const cp=rvComps(t&&t.tariff?t.tariff:t);if(!cp)continue;cp.kw=kw;if(!best[cls]||rvRef(cp,kw,cls==='dc')<rvRef(best[cls],best[cls].kw,cls==='dc'))best[cls]=cp}}
+    st.push([String(e.status||'').toUpperCase(),ks])}
+  return {pr:Object.keys(best).length?best:null,st};
+}
+/* pide a REVE los puntos de una zona; si el navegador no puede (bloqueo de otra web), se queda con los datos del día */
+async function rvArea(s,w,n,e,force){
+  if(RV.blocked||navigator.onLine===false)return 0;const key=[s,w,n,e].map(x=>x.toFixed(2)).join(',');const last=RV.done.get(key);if(!force&&last&&Date.now()-last<10*60000)return 0;
+  RV.done.set(key,Date.now());const byRv=new Map();for(const l of EV.tiles.values())for(const x of l)if(x.rv)byRv.set(x.rv,x);
+  let n0=0;
+  for(let page=1;page<=8;page++){
+    let j;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);
+      const r=await fetch(`https://www.mapareve.es/api/public/v1/locations?page=${page}&per_page=25`,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({latitude_ne:n,longitude_ne:e,latitude_sw:s,longitude_sw:w})});clearTimeout(to);
+      if(!r.ok)throw new Error('HTTP '+r.status);j=await r.json()}
+    catch(err){if(err&&err.name==='TypeError'&&!RV.ok)RV.blocked=true;break}
+    const d=j&&(j.data||j);if(!Array.isArray(d)||!d.length)break;
+    for(const l of d){const x=byRv.get(String(l.id));if(!x)continue;const a=rvApply(l);if(a.pr){x.pr=a.pr;x.pu=new Date().toISOString().slice(0,10)}x.st=a.st;x.stT=Date.now();n0++}
+    RV.ok=Date.now();if(d.length<25)break;
+  }
+  if(n0)evStamp();return n0;
+}
+function liveCount(s,c){if(!s.st||Date.now()-s.stT>15*60000)return null;const n={l:0,o:0,f:0};for(const [st,ks] of s.st){if(c&&VF.compat&&!ks.some(k=>c.conn.includes(k)))continue;if(st==='AVAILABLE')n.l++;else if(['CHARGING','BLOCKED','RESERVED'].includes(st))n.o++;else if(['OUTOFORDER','INOPERATIVE'].includes(st))n.f++}return n.l+n.o+n.f?n:null}
+const liveBadge=n=>!n?'':n.l?`<span class="badge open">${n.l} libre${n.l>1?'s':''}</span> `:n.o?'<span class="badge closed">ocupado</span> ':'<span class="badge closed">fuera de servicio</span> ';
+/* ================= estado en directo de un punto (REVE) ================= */
 const LIVE=new Map();
 async function liveStatus(s,c){
   const el=()=>$('vLive');let d=LIVE.get(s.rv);
   if(!d||Date.now()-d.t>60000){
     try{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),7000);
       const r=await fetch('https://www.mapareve.es/api/public/v1/locations/'+encodeURIComponent(s.rv),{signal:ac.signal,headers:{Accept:'application/json'}});clearTimeout(to);
-      if(!r.ok)throw 0;const j=await r.json();d={t:Date.now(),l:(j.data||j).evses||[]};LIVE.set(s.rv,d)}
+      if(!r.ok)throw 0;const j=await r.json();const L0=j.data||j;d={t:Date.now(),l:L0.evses||[]};LIVE.set(s.rv,d);const a=rvApply(L0);s.st=a.st;s.stT=Date.now();if(a.pr&&JSON.stringify(a.pr)!==JSON.stringify(s.pr)){s.pr=a.pr;s.pu=new Date().toISOString().slice(0,10);vDirty()}}
     catch(e){if(el()){el().hidden=false;el().textContent='No se ha podido consultar ahora si está libre.'}return}
   }
-  const OCPI={IEC_62196_T2_COMBO:'CCS',IEC_62196_T1_COMBO:'CCS',IEC_62196_T2:'T2',IEC_62196_T1:'T1',CHADEMO:'CHAdeMO',DOMESTIC_F:'Schuko',DOMESTIC_E:'Schuko',TESLA_S:'Tesla',TESLA_R:'Tesla'};
   const n={libre:0,ocupado:0,fuera:0};
   for(const e of d.l){const ks=(e.connectors||[]).map(k=>OCPI[k.standard]||'');if(c&&VF.compat&&!ks.some(k=>c.conn.includes(k)))continue;const st=String(e.status||'').toUpperCase();
     if(st==='AVAILABLE')n.libre++;else if(['CHARGING','BLOCKED','RESERVED'].includes(st))n.ocupado++;else if(['OUTOFORDER','INOPERATIVE'].includes(st))n.fuera++}
