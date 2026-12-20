@@ -890,8 +890,8 @@ table{width:100%;border-collapse:collapse}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-{
-const APPV='3.8.1';
+(function(){
+const APPV='3.8.2';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 /* copia de los mismos datos en GitHub: se usa si el móvil no puede conectar con el Ministerio (pasa en algunos iPhone) */
@@ -2695,7 +2695,7 @@ function autoRefresh(){if(CFG.autoref&&document.visibilityState==='visible'&&G.d
 setInterval(()=>{setStamp(G.fuel);autoRefresh()},60000);
 document.addEventListener('visibilitychange',autoRefresh);addEventListener('online',autoRefresh);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
+})();
 </script>
 <style>
 /* iPhone: franja de la barra de estado (solo existe con la app instalada en iOS; en Android mide 0) */
