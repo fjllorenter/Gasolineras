@@ -1,0 +1,37 @@
+# Copia de respaldo de los precios oficiales de carburantes, cada hora, en la rama «datos».
+# La app la usa solo si no puede conectar directamente con el Ministerio (pasa en algunos iPhone).
+# La rama se reescribe en cada ejecución (un solo commit), así el repositorio no crece.
+name: Copia de precios de carburantes
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gas-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recuperar la copia anterior (historial de 35 días)
+        run: git clone -q --depth 1 --branch datos "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" datos || mkdir -p datos
+      - name: Descargar y preparar
+        run: python3 tools/build_gas.py datos
+      - name: Publicar en la rama datos
+        run: |
+          cd datos
+          rm -rf .git
+          git init -q -b datos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Precios de carburantes $(date -u +'%F %H:%M') UTC"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" datos

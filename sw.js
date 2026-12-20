@@ -1,6 +1,6 @@
 /* Service worker de TusRepostajes: abre la app al instante y sin conexión, y comprueba
    los avisos de precio de vez en cuando con la app cerrada (sincronización periódica). */
-const V='gasolineras-v3-7-1';
+const V='gasolineras-v3-8';
 const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/icon.svg',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'];
 const API='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
@@ -50,7 +50,7 @@ async function check(){
   const sent=(await get('bgSent'))||{};const today=dmy(new Date());const msgs=[];
   for(const pid of pids){
     let list=[];const pr=e=>num(e.PrecioProducto)??num(e['Precio '+PKEY[f]]);
-    for(const u of [`EstacionesTerrestres/FiltroProvinciaProducto/${pid}/${f}`,`EstacionesTerrestres/FiltroProvincia/${pid}`]){try{const r=await fetch(API+u,{headers:{Accept:'application/json'}});if(!r.ok)continue;list=((await r.json()).ListaEESSPrecio||[]).filter(e=>pr(e));if(list.length)break}catch(e){}}
+    for(const u of [API+`EstacionesTerrestres/FiltroProvinciaProducto/${pid}/${f}`,API+`EstacionesTerrestres/FiltroProvincia/${pid}`,`https://raw.githubusercontent.com/fjllorenter/Gasolineras/datos/gas/p/${pid}.json`]){try{const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)continue;list=((await r.json()).ListaEESSPrecio||[]).filter(e=>pr(e));if(list.length)break}catch(e){}}
     if(!list.length)continue;
     const by=new Map(list.map(e=>[e.IDEESS,pr(e)]));
     if(bg.alerts)for(const x of bg.favs.filter(z=>z.pid===pid)){

@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>
+/* Si algo falla al arrancar, se muestra un aviso con el error para poder enviarlo */
+(function(){var shown=0;function show(m){if(shown++>2)return;try{var d=document.getElementById('jsErr');if(!d){d=document.createElement('div');d.id='jsErr';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:3000;background:#b3261e;color:#fff;padding:12px 14px;border-radius:12px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.35)';(document.body||document.documentElement).appendChild(d)}
+d.innerHTML='<b>Algo ha fallado.</b> Haz una captura de este mensaje y envíala. <button type="button" style="float:right;background:#fff;color:#b3261e;border:0;border-radius:8px;padding:6px 10px;font-weight:700" onclick="this.parentNode.remove()">Cerrar</button><br><small style="word-break:break-word">'+String(m).replace(/[<>&]/g,'').slice(0,400)+'<br>'+navigator.userAgent.replace(/[<>&]/g,'').slice(0,160)+'</small>'}catch(e){}}
+window.addEventListener('error',function(e){if(!e.message||/ResizeObserver|Script error/.test(e.message))return;show(e.message+' ('+(e.filename||'').split('/').pop()+':'+(e.lineno||'')+')')});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;var m=r&&(r.message||String(r))||'';if(/AbortError|aborted|Load failed|Failed to fetch|NetworkError|network/i.test(m))return;show('Promesa: '+m)});
+window.__jsErr=show;})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TusRepostajes</title>
@@ -883,9 +891,13 @@ table{width:100%;border-collapse:collapse}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const APPV='3.7.1';
+const APPV='3.8';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
+/* copia de los mismos datos en GitHub: se usa si el móvil no puede conectar con el Ministerio (pasa en algunos iPhone) */
+const MIRROR='https://raw.githubusercontent.com/fjllorenter/Gasolineras/datos/gas/';
+const NET={direct:true,since:0};
+const isNet=e=>e&&(e.name==='TypeError'||/Failed to fetch|Load failed|NetworkError|network|HTTP 5\d\d|abort/i.test(String(e.message||e)));
 const OSRM='https://router.project-osrm.org';
 const TILES={calles:'World_Street_Map',topo:'World_Topo_Map',sat:'World_Imagery'};
 const tileUrl=s=>`https://server.arcgisonline.com/ArcGIS/rest/services/${TILES[s]||TILES.calles}/MapServer/tile/{z}/{y}/{x}`;
@@ -910,8 +922,9 @@ const fmtD=km=>km<1?Math.round(km*1000)+' m':km.toLocaleString('es-ES',{maximumF
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return 'hace un momento';if(m<60)return `hace ${m} min`;if(m<1440)return `hace ${Math.floor(m/60)} h`;const d=Math.floor(m/1440);return d===1?'hace 1 día':`hace ${d} días`};
 const ddmmyyyy=d=>`${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
 const store={get(k){try{return JSON.parse(localStorage.getItem('gas_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('gas_'+k,JSON.stringify(v))}catch(e){}}};
-const idb=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gasolineras',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
-  const tx=async(mode,fn)=>{try{const d=await db();return await new Promise(res=>{const t=d.transaction('kv',mode);const q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>res(undefined)})}catch(e){return undefined}};
+const idb=(()=>{let p;const mem=new Map();const db=()=>p||(p=new Promise((res,rej)=>{let r;try{r=indexedDB.open('gasolineras',1)}catch(e){return rej(e)}const to=setTimeout(()=>rej(new Error('IndexedDB no responde')),4000);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{clearTimeout(to);res(r.result)};r.onerror=()=>{clearTimeout(to);rej(r.error)}}).catch(e=>{p=Promise.resolve(null);return null}));
+  const memOp=(mode,fn)=>{const st={get:k=>({result:mem.get(k)}),put:(v,k)=>{mem.set(k,v);return{}},delete:k=>{mem.delete(k);return{}},getAllKeys:()=>({result:[...mem.keys()]}),clear:()=>{mem.clear();return{}}};const q=fn(st);return q&&q.result};
+  const tx=async(mode,fn)=>{try{const d=await db();if(!d)return memOp(mode,fn);return await new Promise(res=>{const t=d.transaction('kv',mode);const q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>res(undefined)})}catch(e){return undefined}};
   return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k)),keys:()=>tx('readonly',s=>s.getAllKeys()),clear:()=>tx('readwrite',s=>s.clear())}})();
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2800)}
 const debs={};const deb=(k,fn,ms=250)=>{clearTimeout(debs[k]);debs[k]=setTimeout(fn,ms)};
@@ -973,7 +986,7 @@ async function netText(url,onProg){
   if(!r.body||!r.body.getReader||!onProg)return r.text();
   const rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onProg(got,total)}
-  return new TextDecoder('utf-8').decode(await new Blob(parts).arrayBuffer());
+  const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return new TextDecoder('utf-8').decode(all);
 }
 let worker=null,wid=0;const wq=new Map();
 try{
@@ -984,7 +997,8 @@ try{
   worker.onerror=()=>{worker=null;for(const [k,q] of wq){wq.delete(k);work(q.kind,q.url,q.p,q.a).then(q.res,q.rej)}};
 }catch(e){worker=null}
 function work(kind,url,onProg,a){
-  if(worker)return new Promise((res,rej)=>{const id=++wid;wq.set(id,{res,rej,p:onProg,kind,url,a});worker.postMessage({id,kind,url,a})});
+  if(worker)return new Promise((res,rej)=>{const id=++wid;let to;const arm=()=>{clearTimeout(to);to=setTimeout(()=>{if(!wq.has(id))return;wq.delete(id);try{worker.terminate()}catch(e){}worker=null;work(kind,url,onProg,a).then(res,rej)},40000)};
+    wq.set(id,{res:v=>{clearTimeout(to);res(v)},rej:e=>{clearTimeout(to);rej(e)},p:(g,t)=>{arm();onProg&&onProg(g,t)},kind,url,a});arm();worker.postMessage({id,kind,url,a})});
   return netText(url,onProg).then(t=>kind==='live'?procLive(t,a&&a.pkey,a&&a.pid):procHist(t));
 }
 
@@ -1014,6 +1028,17 @@ function buildView(f){
 const PKEY={4:'Gasoleo A',1:'Gasolina 95 E5',3:'Gasolina 98 E5',5:'Gasoleo Premium',20:'Gasolina 95 E5 Premium',17:'Gases licuados del petróleo',27:'Diésel Renovable',26:'Adblue',6:'Gasoleo B',23:'Gasolina 95 E10',21:'Gasolina 98 E10',28:'Gasolina Renovable',18:'Gas Natural Comprimido',19:'Gas Natural Licuado',31:'Biogas Natural Comprimido',32:'Biogas Natural Licuado',8:'Biodiesel',16:'Bioetanol',22:'Hidrogeno'};
 /* El Ministerio a veces devuelve la lista vacía para un filtro: se prueba otra consulta antes de rendirse, y nunca se guarda una lista vacía */
 async function fetchLive(f,pid,onProg){
+  if(!NET.direct&&Date.now()-NET.since<30*60000)return fetchMirror(f,pid,onProg);
+  try{return await fetchDirect(f,pid,onProg)}
+  catch(e){if(!isNet(e))throw e;NET.direct=false;NET.since=Date.now();return fetchMirror(f,pid,onProg)}
+}
+async function fetchMirror(f,pid,onProg){
+  const a={pkey:PKEY[f],pid};
+  const r=await work('live',MIRROR+(pid?`p/${pid}.json`:`es/${f}.json`),onProg,a);
+  if(!r.list.length)throw new Error('No hay datos de este combustible en esta zona');
+  r.copia=true;return storeLive(f,pid,r);
+}
+async function fetchDirect(f,pid,onProg){
   const a={pkey:PKEY[f],pid};let r;
   if(pid){
     r=await work('live',BASE+`EstacionesTerrestres/FiltroProvinciaProducto/${pid}/${f}`,onProg,a);
@@ -1587,7 +1612,8 @@ function saveTodayAll(f,list){const hp=new Set(habituales());const by=new Map();
 function saveToday(f,pid,list){const arr=list.map(s=>[s.key,s.p,s.id]);if(arr.length)idb.set(`h|${f}|${pid}|${today()}`,arr)}
 async function histDay(f,pid,date,{cachedOnly=false}={}){
   const key=`h|${f}|${pid}|${date}`;const c=await idb.get(key);if(c)return c;if(cachedOnly)return null;
-  const arr=await work('hist',BASE+`EstacionesTerrestresHist/FiltroProvinciaProducto/${date}/${pid}/${f}`);
+  let arr;try{if(!NET.direct&&Date.now()-NET.since<30*60000)throw new TypeError('copia');arr=await work('hist',BASE+`EstacionesTerrestresHist/FiltroProvinciaProducto/${date}/${pid}/${f}`)}
+  catch(e){if(!isNet(e))throw e;if(e.message!=='copia'){NET.direct=false;NET.since=Date.now()}try{arr=await work('hist',MIRROR+`h/${date}/${pid}_${f}.json`)}catch(e2){arr=[]}}
   if(arr.length)idb.set(key,arr);return arr;
 }
 async function pool(items,n,fn){let i=0;const out=new Array(items.length);await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;try{out[k]=await fn(items[k],k)}catch(e){out[k]=null}}}));return out}
@@ -1615,7 +1641,7 @@ async function runEvo(){
   $('eMsg').textContent=want.length?`Cargando días anteriores… 0/${want.length}`:'';
   await pool(want,3,async d=>{const a=await histDay(f,pid,ddmmyyyy(d));if(run!==evoRun)return;done++;addDay(d,a,sel);$('eMsg').textContent=done<want.length?`Cargando días anteriores… ${done}/${want.length}`:'';deb('evo',showEvo,200)});
   if(run!==evoRun)return;
-  $('eMsg').textContent='';showEvo();
+  $('eMsg').textContent=!evo.today&&!evo.days.length?`Ahora no hay precios de ${PNAME[pid]} para este combustible. Prueba más tarde o elige otra provincia.`:!evo.days.length?'Todavía no hay precios de días anteriores para esta provincia. El historial se va completando cada hora: vuelve en unas horas.':'';showEvo();
 }
 function addDay(d,arr,sel){if(!arr||!arr.length)return;const all=stats(arr.map(x=>x[1]));const ss=sel.size?stats(arr.filter(x=>sel.has(x[0])).map(x=>x[1])):null;evo.days.push({d,avg:all.avg,min:all.min,sel:ss&&ss.avg});evo.days.sort((a,b)=>a.d-b.d)}
 function showEvo(){
