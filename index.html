@@ -96,7 +96,7 @@ header{background:var(--acc);color:#fff;padding-top:env(safe-area-inset-top)}
 <div id="scopeBar" class="banner" hidden><div class="wrap"><span id="scopeT"></span><button type="button" class="sb" style="font-size:14px;min-height:40px" id="scopeAll">Descargar toda España</button></div></div>
 
 <style>
-.top{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{position:relative;background:none;border:0;border-bottom:4px solid transparent;min-height:50px;padding:0 13px;font-size:16px;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap;display:flex;gap:8px;align-items:center}
@@ -883,7 +883,7 @@ table{width:100%;border-collapse:collapse}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const APPV='3.7';
+const APPV='3.7.1';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 const OSRM='https://router.project-osrm.org';
@@ -2334,6 +2334,7 @@ VRENDER.vruta=function(){dirty.delete('vruta');drawRMode();const c=evCar();
   $('rCarInfo').innerHTML=c?`Con tu <b>${esc(c.name)}</b>: ${c.bat} kWh útiles, ${c.kwh} kWh/100 km → unos ${Math.round(c.bat/c.kwh*100)} km con la batería llena. <a href="#" data-qa="editcar" style="color:inherit">Cambiar datos</a>`:`Añade tu coche eléctrico para planificar. ${qa([['addcar','Añadir coche']])}`;
   setTimeout(()=>{if(rmap)rmap.invalidateSize()},0)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qa=editcar]');if(b){e.preventDefault();const c=evCar();if(c)carForm(c)}});
+function accColor(){const e=document.createElement('i');e.style.color='var(--acc)';document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c||'#0a8a43'}
 function lineCum(line){const cum=[0];for(let i=1;i<line.length;i++)cum.push(cum[i-1]+hav(line[i-1][0],line[i-1][1],line[i][0],line[i][1]));return cum}
 function project(lat,lon,line,cum){const kx=111.32*Math.cos(lat*Math.PI/180),ky=110.57;let best=Infinity,al=0;
   for(let i=0;i<line.length-1;i++){const ax=(line[i][1]-lon)*kx,ay=(line[i][0]-lat)*ky,bx=(line[i+1][1]-lon)*kx,by=(line[i+1][0]-lat)*ky;const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=l2?-(ax*dx+ay*dy)/l2:0;t=Math.max(0,Math.min(1,t));const x=ax+t*dx,y=ay+t*dy,d=x*x+y*y;if(d<best){best=d;al=cum[i]+t*(cum[i+1]-cum[i])}}
@@ -2379,7 +2380,7 @@ function drawRoute(){
   $('rSumK').textContent=`${Math.round(R.km)} km${R.dur?' · '+fmin(R.dur/60)+' conduciendo':''} · salida con ${R.soc0} % · ${R.c.name}`;
   $('rSumT').textContent=R.fail!=null?'No hay puntos donde cargar a tiempo':R.stops.length?`${R.stops.length} parada${R.stops.length>1?'s':''} para cargar`:'Llegas sin parar a cargar';
   $('rFacts').innerHTML=R.fail!=null?'':[[R.stops.length?(unk?'≥ ':'')+(tot<0.005&&!unk?'Gratis':eur2(tot)):'0 €','coste de las cargas'],[Math.round(kwh)+' kWh','cargados en ruta'],[R.stops.length?fmin(mins):'0 min','cargando'],[Math.max(0,Math.round(R.arrive))+' %','batería al llegar'],...(R.dur?[[fmin(R.dur/60+mins+R.stops.length*5),'viaje total con paradas']]:[]),...(CFG.homeKwh&&kwh?[[eur2(CFG.homeKwh*kwh),'esos kWh en casa']]:[])].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
-  L.polyline(R.line,{color:getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#0a8a43',weight:5,opacity:.85}).addTo(rlayer);
+  L.polyline(R.line,{color:accColor(),weight:5,opacity:.85}).addTo(rlayer);
   L.circleMarker(R.line[0],{radius:8,color:'#fff',weight:3,fillColor:'#111',fillOpacity:1}).bindTooltip('Salida').addTo(rlayer);
   L.circleMarker(R.line[R.line.length-1],{radius:8,color:'#fff',weight:3,fillColor:'#111',fillOpacity:1}).bindTooltip('Destino').addTo(rlayer);
   for(const o of R.cand.slice(0,800))if(!R.stops.includes(o))L.circleMarker([o.s.lat,o.s.lon],{radius:4,weight:0,fillColor:'#8a8f98',fillOpacity:.7}).on('click',()=>openCharger(o.s)).addTo(rlayer);
@@ -2668,5 +2669,28 @@ document.addEventListener('visibilitychange',autoRefresh);addEventListener('onli
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<style>
+/* iPhone: franja de la barra de estado (solo existe con la app instalada en iOS; en Android mide 0) */
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--acc);z-index:1200;pointer-events:none}
+/* iPhone: los campos de menos de 16 px hacen zoom al tocarlos (solo Safari de iOS entiende esta regla) */
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)!important}}
+/* iPhone/iPad con iOS anterior al 17.5 y navegadores sin light-dark(): mismos colores con reglas clásicas */
+@supports not (color:light-dark(#000,#fff)){
+:root{--bg:#fff;--ink:#111;--mut:#5d5d5d;--line:#e4e1df;--acc:#ff4a1c;--soft:#fff1ec;--card:#f6f5f4;--ok:#0b7a75}
+.badge.dto{color:#7a5a00}
+:root.evm{--acc:#0a8a43;--soft:#e9f7ee}
+.evm .badge.closed,.evm .badge.soon{background:#fdecea;color:#b3261e}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme=light]){--bg:#120d0b;--ink:#f3eeeb;--mut:#b3a9a4;--line:#2e2623;--acc:#ff6a43;--soft:#2a1610;--card:#1b1412;--ok:#3fbfb7}
+:root:not([data-theme=light]) .badge.dto{color:#f2c94c}
+:root:not([data-theme=light]).evm{--acc:#1f9d55;--soft:#0f2317}
+:root:not([data-theme=light]).evm .badge.closed,:root:not([data-theme=light]).evm .badge.soon{background:#3a1512;color:#ff8a7a}
+}
+:root[data-theme=dark]{--bg:#120d0b;--ink:#f3eeeb;--mut:#b3a9a4;--line:#2e2623;--acc:#ff6a43;--soft:#2a1610;--card:#1b1412;--ok:#3fbfb7}
+:root[data-theme=dark] .badge.dto{color:#f2c94c}
+:root[data-theme=dark].evm{--acc:#1f9d55;--soft:#0f2317}
+:root[data-theme=dark].evm .badge.closed,:root[data-theme=dark].evm .badge.soon{background:#3a1512;color:#ff8a7a}
+}
+</style>
 </body>
 </html>
