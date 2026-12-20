@@ -843,7 +843,7 @@ table{width:100%;border-collapse:collapse}
     <details><summary>Aplicación</summary><div class="in">
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sb" type="button" id="sInstall" hidden>Instalar como app</button><button class="sb" type="button" id="sUpd">Buscar actualizaciones</button><button class="sb" type="button" id="sIntro">Repetir la bienvenida</button></div>
       <small class="mut" id="sVer"></small>
-      <small class="mut">Precios: Ministerio para la Transición Ecológica y el Reto Demográfico (<a href="https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/help" target="_blank" rel="noopener" style="color:inherit">API de precios de carburantes</a>), actualizados cada 30 minutos. Puntos de carga: registro oficial del MITECO publicado por la DGT (Punto de Acceso Nacional), actualizado a diario; precios de recarga: mapa REVE (Red Eléctrica), tarifa sin suscripción declarada por cada operador. Rutas: OSRM. Direcciones: OpenStreetMap Nominatim. Mapas: Esri.</small>
+      <small class="mut">Precios: Ministerio para la Transición Ecológica y el Reto Demográfico (<a href="https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/help" target="_blank" rel="noopener" style="color:inherit">API de precios de carburantes</a>), actualizados cada 30 minutos. Puntos de carga: registro oficial del MITECO publicado por la DGT (Punto de Acceso Nacional), actualizado a diario; precios de recarga: mapa REVE (Red Eléctrica), tarifa sin suscripción declarada por cada operador. Si el móvil no puede conectar con el Ministerio (pasa en algunos iPhone), la app usa una copia: Fuente: Gasolina hoy (preciosgasolina.es), con datos del Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de Gasolineras), licencia CC BY 4.0; se actualiza hacia las 8:00 y las 20:00. Rutas: OSRM. Direcciones: OpenStreetMap Nominatim. Mapas: Esri.</small>
     </div></details>
   </div>
 </section>
@@ -891,7 +891,7 @@ table{width:100%;border-collapse:collapse}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const APPV='3.8';
+const APPV='3.8.1';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 /* copia de los mismos datos en GitHub: se usa si el móvil no puede conectar con el Ministerio (pasa en algunos iPhone) */
@@ -1049,7 +1049,7 @@ async function fetchDirect(f,pid,onProg){
   return storeLive(f,pid,r);
 }
 function storeLive(f,pid,r){
-  const d={t:Date.now(),fecha:r.fecha,list:r.list};
+  const d={t:Date.now(),fecha:r.fecha,list:r.list};if(r.copia)d.copia=1;
   idb.set(`L|${f}|${pid||'ES'}`,d);
   const e=ent(f);if(pid)e.pv.set(pid,d);else{e.es=d;for(const [p,x] of [...e.pv])if(x.t<=d.t)e.pv.delete(p)}
   if(pid)saveToday(f,pid,d.list);else saveTodayAll(f,d.list);
@@ -1128,6 +1128,8 @@ function setStamp(f,extra){
   const pid=$('prov').value||CFG.home,t=(pid&&v.has(pid)?v.tOf(pid):v.t)||v.t,old=Date.now()-t>FRESH;
   const where=$('prov').value?PNAME[$('prov').value]:(v.es?'España':(v.pids||[]).map(p=>PNAME[p]).join(', '));
   $('stamp').textContent=extra||`${FNAME[v.fuel].replace(/ \(.*\)/,'')} · ${where} · ${busy.has(f)&&old?`precios de ${ago(t).replace('hace ','hace ')} · actualizando…`:(old?'precios de '+ago(t):'actualizado '+ago(t))}`;
+  const src=(pid&&ent(f).pv.get(pid))||ent(f).es;
+  if(!extra&&src&&src.copia){const m=/(\d{2})\/(\d{2})\/\d{4} (\d{2}:\d{2})/.exec(src.fecha||'');$('stamp').textContent+=` · copia${m?` del ${m[1]}/${m[2]} ${m[3]}`:''}`}
   $('scopeBar').hidden=true;
 }
 function apply(){
@@ -1641,7 +1643,7 @@ async function runEvo(){
   $('eMsg').textContent=want.length?`Cargando días anteriores… 0/${want.length}`:'';
   await pool(want,3,async d=>{const a=await histDay(f,pid,ddmmyyyy(d));if(run!==evoRun)return;done++;addDay(d,a,sel);$('eMsg').textContent=done<want.length?`Cargando días anteriores… ${done}/${want.length}`:'';deb('evo',showEvo,200)});
   if(run!==evoRun)return;
-  $('eMsg').textContent=!evo.today&&!evo.days.length?`Ahora no hay precios de ${PNAME[pid]} para este combustible. Prueba más tarde o elige otra provincia.`:!evo.days.length?'Todavía no hay precios de días anteriores para esta provincia. El historial se va completando cada hora: vuelve en unas horas.':'';showEvo();
+  $('eMsg').textContent=!evo.today&&!evo.days.length?`Ahora no hay precios de ${PNAME[pid]} para este combustible. Prueba más tarde o elige otra provincia.`:!evo.days.length?'Todavía no hay precios de días anteriores para esta provincia. El historial se va completando cada día: vuelve mañana.':'';showEvo();
 }
 function addDay(d,arr,sel){if(!arr||!arr.length)return;const all=stats(arr.map(x=>x[1]));const ss=sel.size?stats(arr.filter(x=>sel.has(x[0])).map(x=>x[1])):null;evo.days.push({d,avg:all.avg,min:all.min,sel:ss&&ss.avg});evo.days.sort((a,b)=>a.d-b.d)}
 function showEvo(){

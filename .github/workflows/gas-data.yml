@@ -1,4 +1,5 @@
 # Copia de respaldo de los precios oficiales de carburantes, cada hora, en la rama «datos».
+# Fuente: el Ministerio si responde; si no (GitHub no puede conectar con él), Gasolina hoy (preciosgasolina.es, CC BY 4.0).
 # La app la usa solo si no puede conectar directamente con el Ministerio (pasa en algunos iPhone).
 # La rama se reescribe en cada ejecución (un solo commit), así el repositorio no crece.
 name: Copia de precios de carburantes
@@ -28,6 +29,7 @@ jobs:
       - name: Publicar en la rama datos
         run: |
           cd datos
+          if [ -f .sin-cambios ]; then echo "Sin cambios, no se publica"; exit 0; fi
           rm -rf .git
           git init -q -b datos
           git config user.name "github-actions[bot]"
