@@ -1,0 +1,46 @@
+# Actualiza cada día los puntos de recarga (ev/) desde el registro oficial (DGT/MITECO)
+# y los precios del mapa REVE. Si una fuente falla, se conservan los datos anteriores.
+name: Datos de puntos de recarga
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: ev-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generar ev/
+        env:
+          REVE_API_KEY: ${{ secrets.REVE_API_KEY }}
+        run: python3 tools/build_ev.py
+      - name: Guardar cambios
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ev
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; echo "Sin cambios"; exit 0; fi
+          git commit -q -m "Puntos de recarga: datos del $(date -u +%F)"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Publicar en GitHub Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages se publicará con el siguiente cambio"
