@@ -1,6 +1,6 @@
 /* Service worker de Gasolineras: abre la app al instante y sin conexión, y comprueba
    los avisos de precio de vez en cuando con la app cerrada (sincronización periódica). */
-const V='gasolineras-v3-3-1';
+const V='gasolineras-v3-4';
 const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'];
 const API='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
@@ -28,7 +28,21 @@ const PKEY={4:'Gasoleo A',1:'Gasolina 95 E5',3:'Gasolina 98 E5',5:'Gasoleo Premi
 const num=s=>{const v=parseFloat(String(s||'').replace(',','.'));return isFinite(v)&&v>0?v:null};
 const dmy=d=>`${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
 const eur=v=>v.toLocaleString('es-ES',{minimumFractionDigits:3,maximumFractionDigits:3})+' €';
+/* bajadas en los puntos de carga favoritos (los datos se actualizan una vez al día) */
+async function evCheck(){
+  const bg=await get('vbg');if(!bg||!bg.on||!bg.favs||!bg.favs.length)return;
+  const base=new URL('./',self.registration.scope);
+  const m=await (await fetch(new URL('ev/meta.json',base),{cache:'no-cache'})).json();if(!m||m.generated===bg.gen)return;
+  const tiles={},msgs=[],b=bg.base||{};
+  for(const f of bg.favs){if(!(f.t in tiles)){try{tiles[f.t]=await (await fetch(new URL(`ev/t/${f.t}.json?g=${encodeURIComponent(m.generated)}`,base))).json()}catch(e){tiles[f.t]=[]}}
+    const s=tiles[f.t].find(x=>x.i===f.i);if(!s||!s.pr)continue;const now={};for(const k of ['ac','dc'])if(s.pr[k]&&s.pr[k].e)now[k]=s.pr[k].e;
+    const old=b[f.id]||{};for(const k of Object.keys(now))if(old[k]&&old[k]-now[k]>=0.02)msgs.push(`${f.n}: ${now[k].toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})} €/kWh (antes ${old[k].toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})})`);
+    b[f.id]=now}
+  await put('vbg',Object.assign(bg,{base:b,gen:m.generated}));
+  if(msgs.length)await self.registration.showNotification('Recarga: baja el precio',{body:msgs.join('\n'),icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'recarga',data:{url:'./#vfav'}});
+}
 async function check(){
+  await evCheck().catch(()=>{});
   const bg=await get('bg');if(!bg||(!bg.alerts&&!bg.good))return;
   const f=bg.fuel,pids=[...new Set([...bg.favs.map(x=>x.pid),bg.good?bg.home:null].filter(Boolean))];
   const sent=(await get('bgSent'))||{};const today=dmy(new Date());const msgs=[];

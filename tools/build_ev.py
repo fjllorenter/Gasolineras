@@ -365,11 +365,12 @@ def main():
                     if k not in pr or ref_cost(v, v["kw"], k == "dc") < ref_cost(pr[k], pr[k]["kw"], k == "dc"): pr[k] = v
                 s["pr"], s["pu"] = pr, today
             if r["pay"]: s["pay"] = sorted(set(s["pay"]) | set(r["pay"]))
+            if r.get("id") and not s.get("rv"): s["rv"] = str(r["id"])
         elif r["pr"]:
             added += 1
             s = {"i": "r" + str(r["id"])[:12], "n": r["n"], "a": r["a"], "m": "", "p": "", "la": round(r["la"], 6), "lo": round(r["lo"], 6),
                  "op": r["op"], "np": sum(v[0] for v in r["c"].values()), "kw": max([v[1] for v in r["c"].values()] or [0]),
-                 "c": r["c"], "h": None, "pay": r["pay"], "pr": r["pr"], "pu": today, "_ids": set()}
+                 "c": r["c"], "h": None, "pay": r["pay"], "pr": r["pr"], "pu": today, "rv": str(r["id"]), "_ids": set()}
             sites.append(s)
     # si REVE no respondió hoy, se conservan los precios anteriores con su fecha
     kept = 0
