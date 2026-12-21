@@ -12,7 +12,7 @@ Uso: python3 tools/build_ev.py [electrolineras.xml] [reve.json]
 Sin argumentos descarga las fuentes. Si una fuente falla se conservan los datos anteriores.
 Solo usa la biblioteca estándar de Python.
 """
-import collections, datetime, glob, json, math, os, re, sys, time, urllib.request
+import collections, datetime, glob, json, math, os, re, sys, time, urllib.error, urllib.request
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -199,13 +199,13 @@ def fetch_reve_external(key):
     def all_pages(ep):
         res, page = [], 1
         while page <= 5:
-            raw, hdr = get("%s%s?page=%d&limit=1000" % (REVE_EXT, ep, page), headers=h, timeout=120)
+            raw, hdr = get("%s%s?page=%d&limit=100" % (REVE_EXT, ep, page), headers=h, timeout=120)
             d = json.loads(raw)
             d = d.get("data", d) if isinstance(d, dict) else d
             if not d: break
             res.extend(d)
             tp = int(hdr.get("Total-Pages") or hdr.get("total-pages") or 0)
-            if (tp and page >= tp) or len(d) < 1000: break
+            if (tp and page >= tp) or len(d) < 100: break
             page += 1
         return res
     locs = all_pages("/locations")
@@ -323,13 +323,28 @@ def main():
     try:
         if len(sys.argv) > 2:
             reve = json.load(open(sys.argv[2], encoding="utf-8")); src = "fichero"
-        elif os.environ.get("REVE_API_KEY"):
+        else:
+            # La API oficial solo deja 5 peticiones por hora y 100 ubicaciones por página (una pasada
+            # completa tarda ~30 h), así que la pública del mapa va primero. La oficial se comprueba
+            # con una petición mínima y se usa solo si la pública falla.
+            key = (os.environ.get("REVE_API_KEY") or "").strip().strip('"').strip("'")
+            if key:
+                try:
+                    _, hdr = get("%s/locations?page=1&limit=1" % REVE_EXT, headers={"x-api-key": key, "Accept": "application/json"}, timeout=60)
+                    log("API oficial de REVE: clave válida (%s ubicaciones en total)" % (hdr.get("total-count") or hdr.get("Total-Count") or "?"))
+                except urllib.error.HTTPError as e:
+                    try: msg = e.read()[:200].decode("utf-8", "replace")
+                    except Exception: msg = ""
+                    log("API oficial de REVE rechaza la clave: HTTP %s %s (longitud de la clave: %d)" % (e.code, msg, len(key)))
+                    key = ""
+                except Exception as e:
+                    log("API oficial de REVE no responde:", e); key = ""
             try:
-                reve = fetch_reve_external(os.environ["REVE_API_KEY"]); src = "oficial"
+                reve = fetch_reve_public(); src = "publica"
             except Exception as e:
-                log("API oficial de REVE falló (%s); se usa la pública" % e)
-        if not reve and len(sys.argv) <= 2:
-            reve = fetch_reve_public(); src = "publica"
+                log("API pública de REVE falló:", e)
+            if not reve and key:
+                reve = fetch_reve_external(key); src = "oficial"
         reve_ok = len(reve) > 0
         log("REVE (%s): %d ubicaciones" % (src, len(reve)))
     except Exception as e:
