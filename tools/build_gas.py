@@ -132,8 +132,10 @@ def from_puntomuerto(cat):
     fd = str(info.get("fechaDatos") or "")
     print("Punto Muerto: fechaDatos", fd, flush=True)
     import re as _re
+    m2 = _re.match(r"(\d{2})/(\d{2})/(\d{4})(?: (\d{2}):(\d{2}))?", fd)
+    if m2: fd = "%s-%s-%s" % (m2.group(3), m2.group(2), m2.group(1)) + (" %s:%s" % (m2.group(4), m2.group(5)) if m2.group(4) else "")
     m = _re.match(r"(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?", fd)
-    if not m: raise RuntimeError("sin fecha")
+    if not m: raise RuntimeError("sin fecha: " + fd[:40])
     if m.group(4):
         hh, mi = m.group(4), m.group(5)
     else:
