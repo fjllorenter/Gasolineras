@@ -1,6 +1,6 @@
 /* Service worker de TusRepostajes: abre la app al instante y sin conexión, y comprueba
    los avisos de precio de vez en cuando con la app cerrada (sincronización periódica). */
-const V='gasolineras-v3-8-2';
+const V='gasolineras-v3-8-3';
 const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/icon.svg',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'];
 const API='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';

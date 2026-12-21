@@ -6,8 +6,6 @@
 <rect x="55" y="40" width="40" height="56" rx="6" fill="currentColor"/>
 <rect x="61" y="47" width="28" height="13" rx="2" fill="#ffffff"/>
 <path d="M88 64 L80 77 h6 l-2 9 9 -13 h-6z" fill="#ffffff"/>
-<path d="M55 52 H48 a2 2 0 0 0 -2 2 V73" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-<rect x="42.5" y="71" width="7" height="11" rx="2" fill="currentColor"/>
 <path d="M95 55 H101 a2 2 0 0 1 2 2 V77" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
 <rect x="98" y="76" width="10" height="9" rx="2" fill="currentColor"/>
 <path d="M101 85 v4 M105 85 v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>

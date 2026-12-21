@@ -112,23 +112,129 @@ def from_csv():
     return {"Fecha": fecha, "ListaEESSPrecio": lst}, "Gasolina hoy (preciosgasolina.es), con datos del Ministerio para la Transición Ecológica y el Reto Demográfico. CC BY 4.0"
 
 
+PNAME = {'01': 'Araba/Álava', '02': 'Albacete', '03': 'Alicante', '04': 'Almería', '05': 'Ávila', '06': 'Badajoz', '07': 'Illes Balears', '08': 'Barcelona', '09': 'Burgos', '10': 'Cáceres', '11': 'Cádiz', '12': 'Castellón', '13': 'Ciudad Real', '14': 'Córdoba', '15': 'A Coruña', '16': 'Cuenca', '17': 'Girona', '18': 'Granada', '19': 'Guadalajara', '20': 'Gipuzkoa', '21': 'Huelva', '22': 'Huesca', '23': 'Jaén', '24': 'León', '25': 'Lleida', '26': 'La Rioja', '27': 'Lugo', '28': 'Madrid', '29': 'Málaga', '30': 'Murcia', '31': 'Navarra', '32': 'Ourense', '33': 'Asturias', '34': 'Palencia', '35': 'Las Palmas', '36': 'Pontevedra', '37': 'Salamanca', '38': 'Santa Cruz de Tenerife', '39': 'Cantabria', '40': 'Segovia', '41': 'Sevilla', '42': 'Soria', '43': 'Tarragona', '44': 'Teruel', '45': 'Toledo', '46': 'Valencia', '47': 'Valladolid', '48': 'Bizkaia', '49': 'Zamora', '50': 'Zaragoza', '51': 'Ceuta', '52': 'Melilla'}
+PM = "https://puntomuerto.es/api/"
+PM_KEYS = {"g95e5": "Gasolina 95 E5", "g98e5": "Gasolina 98 E5", "gasoleo-a": "Gasoleo A",
+           "gasoleo-premium": "Gasoleo Premium", "glp": "Gases licuados del petróleo", "gnc": "Gas Natural Comprimido"}
+
+
+def fdate(f):
+    """'dd/mm/yyyy HH:MM:SS' -> (yyyy, mm, dd, HH, MM) para comparar."""
+    import re as _re
+    m = _re.match(r"(\d{2})/(\d{2})/(\d{4})(?: (\d{2}):(\d{2}))?", f or "")
+    return (m.group(3), m.group(2), m.group(1), m.group(4) or "00", m.group(5) or "00") if m else ("0",)
+
+
+def from_puntomuerto(cat):
+    """Precios de Punto Muerto (sincroniza con el Geoportal cada 30 min); la ficha de cada gasolinera
+    (provincia, dirección, horario) sale del catálogo de Gasolina hoy."""
+    info = json.loads(curl(PM + "precio-combustible?producto=diesel", 40))
+    fd = str(info.get("fechaDatos") or "")
+    print("Punto Muerto: fechaDatos", fd, flush=True)
+    import re as _re
+    m = _re.match(r"(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?", fd)
+    if not m: raise RuntimeError("sin fecha")
+    if m.group(4):
+        hh, mi = m.group(4), m.group(5)
+    else:
+        from datetime import datetime, timezone, timedelta
+        now = datetime.now(timezone.utc) + timedelta(hours=1)  # hora peninsular (invierno)
+        hh, mi = ("%02d" % now.hour, "%02d" % (now.minute // 30 * 30)) if now.strftime("%Y-%m-%d") == fd[:10] else ("00", "00")
+    fecha = "%s/%s/%s %s:%s:00" % (m.group(3), m.group(2), m.group(1), hh, mi)
+    if fdate(fecha) <= fdate(cat["Fecha"]):
+        print("Punto Muerto no es más reciente que la copia (%s)" % cat["Fecha"], flush=True)
+        return None
+    seen, out, calls = {}, [], [0]
+
+    def box(w, s, e, n, depth=0):
+        calls[0] += 1
+        if calls[0] > 400: raise RuntimeError("demasiadas peticiones")
+        url = PM + "gasolineras?minLng=%.4f&minLat=%.4f&maxLng=%.4f&maxLat=%.4f&limit=1000" % (w, s, e, n)
+        r = json.loads(curl(url, 60))
+        est = r.get("estaciones") or []
+        time.sleep(0.3)
+        if len(est) >= 1000 and depth < 8:
+            mx, my = (w + e) / 2, (s + n) / 2
+            for bb in ((w, s, mx, my), (mx, s, e, my), (w, my, mx, n), (mx, my, e, n)): box(*bb, depth + 1)
+            return
+        for x in est:
+            k = str(x.get("id"))
+            if k not in seen: seen[k] = x
+    for bb in ((-10, 35.5, -5.5, 40), (-5.5, 35.5, -1, 40), (-1, 35.5, 4.5, 40), (-10, 40, -5.5, 44.5),
+               (-5.5, 40, -1, 44.5), (-1, 40, 4.5, 44.5), (-18.5, 27, -13, 29.6), (-5.5, 35.1, -2.8, 35.5)):
+        box(*bb)
+    byid = {e["IDEESS"]: e for e in cat["ListaEESSPrecio"]}
+    grid = {}
+    for e in cat["ListaEESSPrecio"]:
+        try:
+            la, lo = float(e["Latitud"].replace(",", ".")), float(e["Longitud (WGS84)"].replace(",", "."))
+            grid.setdefault((int(la * 4), int(lo * 4)), []).append((la, lo, e["IDProvincia"]))
+        except ValueError:
+            pass
+    def near(la, lo):
+        best = (9e9, "")
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                for a, b2, pid in grid.get((int(la * 4) + di, int(lo * 4) + dj), ()):
+                    d = (a - la) ** 2 + (b2 - lo) ** 2
+                    if d < best[0]: best = (d, pid)
+        return best[1]
+    hit = 0
+    for k, x in seen.items():
+        pr = x.get("precios") or {}
+        prices = {}
+        for pk, mk in PM_KEYS.items():
+            v = pr.get(pk)
+            try:
+                v = float(str(v).replace(",", "."))
+            except (TypeError, ValueError):
+                continue
+            if v > 0: prices["Precio " + mk] = ("%.3f" % v).replace(".", ",")
+        if not prices: continue
+        if k in byid:
+            hit += 1
+            e = {kk: vv for kk, vv in byid[k].items() if not kk.startswith("Precio ")}
+        else:
+            la, lo = float(x["lat"]), float(x["lng"])
+            e = {"IDEESS": k, "Rótulo": x.get("rotulo") or "", "Dirección": x.get("direccion") or "", "Localidad": x.get("localidad") or "",
+                 "Municipio": x.get("localidad") or "", "Provincia": "", "IDProvincia": near(la, lo), "IDMunicipio": "", "C.P.": "",
+                 "Horario": "", "Latitud": ("%.6f" % la).replace(".", ","), "Longitud (WGS84)": ("%.6f" % lo).replace(".", ",")}
+            from_pid = e["IDProvincia"]
+            e["Provincia"] = PNAME.get(from_pid, "")
+        e.update(prices)
+        out.append(e)
+    print("Punto Muerto: %d gasolineras (%d peticiones), %d con ficha de Gasolina hoy" % (len(out), calls[0], hit), flush=True)
+    if len(out) < 0.7 * len(cat["ListaEESSPrecio"]) or hit < len(out) * 0.6: raise RuntimeError("datos incompletos o identificadores distintos")
+    return {"Fecha": fecha, "ListaEESSPrecio": out}
+
+
 def download():
     try:
         j = json.loads(curl(URL, 150, 15).decode("utf-8"))
         if len(j.get("ListaEESSPrecio") or []) > 5000:
+            print("Ministerio: datos de", j.get("Fecha"), flush=True)
             return j, "Ministerio para la Transición Ecológica y el Reto Demográfico"
         print("Ministerio: respuesta incompleta", flush=True)
     except Exception as e:
         print("Ministerio no disponible desde aquí:", str(e)[:200], flush=True)
+    cat, src = None, ""
     for i in range(3):
         try:
-            j, src = from_csv()
-            if len(j["ListaEESSPrecio"]) > 5000: return j, src
-            print("Gasolina hoy: respuesta incompleta", len(j["ListaEESSPrecio"]), flush=True)
+            cat, src = from_csv()
+            if len(cat["ListaEESSPrecio"]) > 5000: break
+            print("Gasolina hoy: respuesta incompleta", len(cat["ListaEESSPrecio"]), flush=True)
         except Exception as e:
             print("Gasolina hoy intento", i + 1, "fallido:", str(e)[:200], flush=True)
+        cat = None
         time.sleep(20 * (i + 1))
-    raise SystemExit("No se ha podido descargar ninguna fuente")
+    if cat is None: raise SystemExit("No se ha podido descargar ninguna fuente")
+    print("Gasolina hoy: datos de", cat["Fecha"], flush=True)
+    try:
+        j = from_puntomuerto(cat)
+        if j: return j, "Punto Muerto (puntomuerto.es) y Gasolina hoy (preciosgasolina.es), con datos del Ministerio para la Transición Ecológica y el Reto Demográfico"
+    except Exception as e:
+        print("Punto Muerto no disponible:", str(e)[:200], flush=True)
+    return cat, src
 
 
 def dump(path, obj):

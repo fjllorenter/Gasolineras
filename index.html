@@ -843,7 +843,7 @@ table{width:100%;border-collapse:collapse}
     <details><summary>Aplicación</summary><div class="in">
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sb" type="button" id="sInstall" hidden>Instalar como app</button><button class="sb" type="button" id="sUpd">Buscar actualizaciones</button><button class="sb" type="button" id="sIntro">Repetir la bienvenida</button></div>
       <small class="mut" id="sVer"></small>
-      <small class="mut">Precios: Ministerio para la Transición Ecológica y el Reto Demográfico (<a href="https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/help" target="_blank" rel="noopener" style="color:inherit">API de precios de carburantes</a>), actualizados cada 30 minutos. Puntos de carga: registro oficial del MITECO publicado por la DGT (Punto de Acceso Nacional), actualizado a diario; precios de recarga: mapa REVE (Red Eléctrica), tarifa sin suscripción declarada por cada operador. Si el móvil no puede conectar con el Ministerio (pasa en algunos iPhone), la app usa una copia: Fuente: Gasolina hoy (preciosgasolina.es), con datos del Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de Gasolineras), licencia CC BY 4.0; se actualiza hacia las 8:00 y las 20:00. Rutas: OSRM. Direcciones: OpenStreetMap Nominatim. Mapas: Esri.</small>
+      <small class="mut">Precios: Ministerio para la Transición Ecológica y el Reto Demográfico (<a href="https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/help" target="_blank" rel="noopener" style="color:inherit">API de precios de carburantes</a>), actualizados cada 30 minutos. Puntos de carga: registro oficial del MITECO publicado por la DGT (Punto de Acceso Nacional), actualizado a diario; precios de recarga: mapa REVE (Red Eléctrica), tarifa sin suscripción declarada por cada operador. Si el móvil no puede conectar con el Ministerio (pasa en algunos iPhone), la app usa una copia. Fuente: Gasolina hoy (preciosgasolina.es), con datos del Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de Gasolineras), licencia CC BY 4.0; y, cuando tiene precios más recientes, <a href="https://puntomuerto.es" target="_blank" rel="noopener" style="color:inherit">Punto Muerto</a>, que reutiliza los datos del Geoportal del MITECO. Rutas: OSRM. Direcciones: OpenStreetMap Nominatim. Mapas: Esri.</small>
     </div></details>
   </div>
 </section>
@@ -891,7 +891,7 @@ table{width:100%;border-collapse:collapse}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function(){
-const APPV='3.8.2';
+const APPV='3.8.3';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 /* copia de los mismos datos en GitHub: se usa si el móvil no puede conectar con el Ministerio (pasa en algunos iPhone) */
