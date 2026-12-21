@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150"><rect width="150" height="150" rx="34" fill="#111111"/><g transform="translate(75,74) scale(1) translate(-75,-74)"><defs>
-<clipPath id="L"><polygon points="0,0 103.85,0 46.15,150 0,150"/></clipPath>
-<clipPath id="R"><polygon points="103.85,0 150,0 150,150 46.15,150"/></clipPath>
+<clipPath id="L"><polygon points="0,0 75,0 75,150 0,150"/></clipPath>
+<clipPath id="R"><polygon points="75,0 150,0 150,150 75,150"/></clipPath>
 <clipPath id="P"><path d="M75 14 c-30 0 -50 21 -50 48 c0 35 50 72 50 72 s50 -37 50 -72 c0 -27 -20 -48 -50 -48z"/></clipPath>
 <g id="pump">
 <rect x="55" y="40" width="40" height="56" rx="6" fill="currentColor"/>
@@ -14,4 +14,4 @@
 <path d="M75 14 c-30 0 -50 21 -50 48 c0 35 50 72 50 72 s50 -37 50 -72 c0 -27 -20 -48 -50 -48z" fill="#ffffff"/>
 <g clip-path="url(#L)" style="color:#ff4a1c"><use href="#pump"/></g>
 <g clip-path="url(#R)" style="color:#16a34a"><use href="#pump"/></g>
-<g clip-path="url(#P)"><path d="M100 10 L50 140" stroke="#111111" stroke-width="6" stroke-linecap="round"/></g></g></svg>
+<g clip-path="url(#P)"><path d="M75 10 L75 140" stroke="#111111" stroke-width="6" stroke-linecap="round"/></g></g></svg>
