@@ -76,7 +76,7 @@ body.nohelp .lead{display:none}
 header{background:var(--acc);color:#fff;padding-top:env(safe-area-inset-top)}
 .hd{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
 .hd h1{font-size:clamp(26px,4vw,38px)}
-.hd p{margin:2px 0 0;font-size:14px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd p{margin:2px 0 0;font-size:14px;line-height:1.25;opacity:.95;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .hd>div:first-child{min-width:0;flex:1 1 auto}
 .hd h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd .r{flex:none}
@@ -171,7 +171,7 @@ main section{padding-block:18px 34px}
 .mhead p{margin:4px 0 0;color:var(--mut);font-size:15px}
 .mapbox{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .mapbox .map{height:min(68vh,680px);min-height:360px;background:var(--card)}
-#tab-precios .map{height:calc(100vh - 290px);min-height:380px;max-height:760px}
+#tab-precios .map,#vmap{height:calc(100vh - 290px);min-height:300px;max-height:900px}
 .fsb2{position:absolute;top:10px;right:10px;z-index:600;width:44px;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .pfil{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-bottom:10px}
 .pfil summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;list-style:none}
@@ -509,7 +509,7 @@ table{width:100%;border-collapse:collapse}
 <section class="wrap" id="tab-vmapa" role="tabpanel" hidden>
   <p class="lead">Cada punto muestra el coste por kWh para tu coche (con lo que tarda en cargar si cobra por minuto). En gris, los que no publican precio. Acércate para ver todos.</p>
   <div class="mapbox" id="vbox">
-    <div class="map" id="vmap" role="region" aria-label="Mapa de puntos de carga" style="height:calc(100vh - 290px);min-height:380px;max-height:760px"></div>
+    <div class="map" id="vmap" role="region" aria-label="Mapa de puntos de carga"></div>
     <button class="sb fsb" type="button" data-full="vbox">Pantalla completa</button>
     <button class="sb fsb2" type="button" id="vLoc" aria-label="Centrar en mi ubicación"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
     <div class="mmsg" id="vMsg" hidden><span id="vMsgT"></span></div>
@@ -891,7 +891,7 @@ table{width:100%;border-collapse:collapse}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function(){
-const APPV='3.8.4';
+const APPV='3.8.5';
 /* ================= utilidades ================= */
 const BASE='https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
 /* copia de los mismos datos en GitHub: se usa si el móvil no puede conectar con el Ministerio (pasa en algunos iPhone) */
@@ -919,6 +919,7 @@ function bkey(s){return fold(s).replace(/[^a-z0-9]/g,'')||'sinrotulo'}
 const hav=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fmtKm=m=>(m/1000).toLocaleString('es-ES',{maximumFractionDigits:m<10000?1:0})+' km';
 const fmtD=km=>km<1?Math.round(km*1000)+' m':km.toLocaleString('es-ES',{maximumFractionDigits:1})+' km';
+const hhmm=t=>{const d=new Date(t),h=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?h:d.toLocaleDateString('es-ES',{day:'numeric',month:'numeric'})+' '+h};
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return 'hace un momento';if(m<60)return `hace ${m} min`;if(m<1440)return `hace ${Math.floor(m/60)} h`;const d=Math.floor(m/1440);return d===1?'hace 1 día':`hace ${d} días`};
 const ddmmyyyy=d=>`${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
 const store={get(k){try{return JSON.parse(localStorage.getItem('gas_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('gas_'+k,JSON.stringify(v))}catch(e){}}};
@@ -1123,11 +1124,22 @@ const provOpts=PROVS.slice().sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([i,
 $('prov').innerHTML='<option value="">Toda España</option>'+provOpts;
 for(const id of ['eProv','aProv','sHome'])$(id).innerHTML=provOpts;
 
+/* el mapa ocupa el hueco que queda hasta la barra de pestañas, sin meterse debajo */
+function fitMaps(){
+  const nav=document.querySelector('nav.tabs'),nh=nav?nav.getBoundingClientRect().height:0,vh=(window.visualViewport&&visualViewport.height)||innerHeight;
+  let L=[];try{L=[['map',map],['vmap',vmap]]}catch(e){return}
+  for(const [id,m] of L){
+    const el=document.getElementById(id);if(!el||!el.offsetParent||el.closest('.mapbox.full'))continue;
+    const top=el.getBoundingClientRect().top+scrollY,h=Math.round(Math.max(300,Math.min(900,vh-top-nh-14)));
+    if(Math.abs(el.offsetHeight-h)>2){el.style.height=h+'px';if(m)m.invalidateSize()}}}
+addEventListener('resize',()=>{clearTimeout(fitMaps.t);fitMaps.t=setTimeout(fitMaps,150)});
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>{clearTimeout(fitMaps.t);fitMaps.t=setTimeout(fitMaps,80)});addEventListener('DOMContentLoaded',()=>document.querySelectorAll('main').forEach(e=>ro.observe(e)))}
 function setStamp(f,extra){
   if(f!==G.fuel)return;const v=G.data;if(!v){return}
   const pid=$('prov').value||CFG.home,t=(pid&&v.has(pid)?v.tOf(pid):v.t)||v.t,old=Date.now()-t>FRESH;
   const where=$('prov').value?PNAME[$('prov').value]:(v.es?'España':(v.pids||[]).map(p=>PNAME[p]).join(', '));
-  $('stamp').textContent=extra||`${FNAME[v.fuel].replace(/ \(.*\)/,'')} · ${where} · ${busy.has(f)&&old?`precios de ${ago(t).replace('hace ','hace ')} · actualizando…`:(old?'precios de '+ago(t):'actualizado '+ago(t))}`;
+  const cap=s=>s[0].toUpperCase()+s.slice(1);
+  $('stamp').textContent=extra||`${cap(ago(t))} (${hhmm(t)})${busy.has(f)&&old?' · actualizando…':''} · ${FNAME[v.fuel].replace(/ \(.*\)/,'')} · ${where}`;
   const src=(pid&&ent(f).pv.get(pid))||ent(f).es;
   if(!extra&&src&&src.copia){const m=/(\d{2})\/(\d{2})\/\d{4} (\d{2}:\d{2})/.exec(src.fecha||'');$('stamp').textContent+=` · copia${m?` del ${m[1]}/${m[2]} ${m[3]}`:''}`}
   $('scopeBar').hidden=true;
@@ -1291,7 +1303,7 @@ function showTab(t){
   if(VTABS.includes(t))VRENDER[t]();
   else if(G.ev&&(t==='evolucion'||t==='ahorro'))RENDER[t]();
   else if(t==='ajustes')RENDER.ajustes();else if(t==='mas'||t==='diario')RENDER[t]&&RENDER[t]();else renderTab();
-  setTimeout(()=>{if(t==='precios'){initMap();map&&map.invalidateSize()}if(t==='optima'){initOMap();omap&&omap.invalidateSize()}if(t==='vmapa'){initVMap();vmap&&vmap.invalidateSize()}if(t==='vruta'&&rmap)rmap.invalidateSize()},0);
+  setTimeout(()=>{fitMaps();if(t==='precios'){initMap();map&&map.invalidateSize()}if(t==='optima'){initOMap();omap&&omap.invalidateSize()}if(t==='vmapa'){initVMap();vmap&&vmap.invalidateSize()}if(t==='vruta'&&rmap)rmap.invalidateSize()},0);
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){showTab(b.dataset.tab);scrollTo({top:0})}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab2]');if(b){showTab(b.dataset.tab2);scrollTo({top:0})}});
@@ -2173,7 +2185,7 @@ function keysBox(s,w,n,e){const out=[];for(let i=Math.floor(s*2);i<=Math.floor(n
 async function evArea(lat,lon,km){const dl=km/111,dn=km/(111*Math.cos(lat*Math.PI/180));return evKeys(keysBox(lat-dl,lon-dn,lat+dl,lon+dn))}
 async function evKeys(keys){await evMeta();const ls=await Promise.all(keys.map(evTile));return ls.flat()}
 function evFind(id){for(const l of EV.tiles.values())for(const s of l)if(s.id===id)return s;return vfavs.find(x=>x.id===id)||null}
-function evStamp(){if(!G.ev)return;const m=EV.meta;$('stamp').textContent=!m?(EV.err?'Sin datos de puntos de carga todavía':'Cargando puntos de carga…'):`${m.n.toLocaleString('es-ES')} puntos · precios ${RV.ok&&Date.now()-RV.ok<15*60000?'en directo':m.reve?ago(new Date(m.reve).getTime()):'no disponibles'}${EV.err?' · sin conexión':''}`}
+function evStamp(){if(!G.ev)return;const m=EV.meta;$('stamp').textContent=!m?(EV.err?'Sin datos de puntos de carga todavía':'Cargando puntos de carga…'):`${RV.ok&&Date.now()-RV.ok<15*60000?'Precios en directo':m.reve?'Precios '+ago(new Date(m.reve).getTime())+' ('+hhmm(new Date(m.reve).getTime())+')':'Precios no disponibles'} · ${m.n.toLocaleString('es-ES')} puntos${EV.err?' · sin conexión':''}`}
 
 /* coste de cargar en un punto con tu coche */
 const VF={compat:store.get('vcompat')??true,pow:+(store.get('vpow')||0),ops:new Set(store.get('vops')||[]),open:false,priced:false};
